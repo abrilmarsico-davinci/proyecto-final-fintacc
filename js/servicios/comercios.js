@@ -9,9 +9,12 @@
  * @returns {Promise<void>}
  */
 async function solicitarAltaComercio({ nombre, email, tipo, direccion }) {
-  datosDe(
-    await clienteSupabase()
-      .from("merchants")
-      .insert({ name: nombre, email, type: tipo, address: direccion, status: "pending" })
-  );
+  const { error } = await clienteSupabase()
+    .from("merchants")
+    .insert({ name: nombre, email, type: tipo, address: direccion, status: "pending" });
+
+  if (error) {
+    console.error("Error al enviar la solicitud del comercio: ", error);
+    throw new Error(error.message);
+  }
 }

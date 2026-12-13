@@ -118,7 +118,12 @@ async function listarProductos({ busqueda = "", categoria = "Todas", pagina = 0,
   if (usuario?.rol === ROLES.marca) consulta = consulta.eq("merchant_user_id", usuario.id);
 
   const { data, count, error } = await consulta;
-  if (error) throw new Error(error.message);
+
+  if (error) {
+    console.error("Error al traer los productos: ", error);
+    throw new Error(error.message);
+  }
+
   const total = count ?? data.length;
   return { productos: data, total, hayMas: desde + data.length < total };
 }

@@ -10,7 +10,17 @@ const CAMPOS_REVIEW = "id,target,stars,text,author,created_at";
  * @returns {Promise<Array<{ id: number, target: string, stars: number, text: string, author: string }>>}
  */
 async function obtenerReviews() {
-  return datosDe(await clienteSupabase().from("reviews").select(CAMPOS_REVIEW).order("id", { ascending: false }));
+  const { data, error } = await clienteSupabase()
+    .from("reviews")
+    .select(CAMPOS_REVIEW)
+    .order("id", { ascending: false });
+
+  if (error) {
+    console.error("Error al traer las reviews: ", error);
+    throw new Error(error.message);
+  }
+
+  return data;
 }
 
 /**
@@ -21,24 +31,50 @@ async function obtenerReviews() {
 async function publicarReview({ objetivo, estrellas, texto }) {
   const sb = clienteSupabase();
   const idUsuario = await idUsuarioActual();
-  const perfil = datosDe(await sb.from("profiles").select("name").eq("id", idUsuario).single());
-  return datosDe(
-    await sb
-      .from("reviews")
-      .insert({ user_id: idUsuario, author: perfil.name, target: objetivo, stars: estrellas, text: texto })
-      .select(CAMPOS_REVIEW)
-      .single()
-  );
+
+  const { data: perfil, error: errorPerfil } = await sb.from("profiles").select("name").eq("id", idUsuario).single();
+  if (errorPerfil) {
+    console.error("Error al traer el nombre del autor de la review: ", errorPerfil);
+    throw new Error(errorPerfil.message);
+  }
+
+  const { data, error } = await sb
+    .from("reviews")
+    .insert({ user_id: idUsuario, author: perfil.name, target: objetivo, stars: estrellas, text: texto })
+    // El .select() después del .insert() devuelve el registro creado
+    .select(CAMPOS_REVIEW);
+
+  if (error) {
+    console.error("Error al publicar la review: ", error);
+    throw new Error(error.message);
+  }
+
+  return data[0];
 }
 
 /**
  * Escucha las reviews nuevas con Supabase Realtime.
  * @param {(review: Object) => void} alRecibir Se ejecuta con cada fila insertada.
- * @returns {RealtimeChannel} Canal suscripto, para poder cerrarlo.
+ * @returns {() => void} Función para cancelar la suscripción.
  */
 function suscribirReviews(alRecibir) {
-  return clienteSupabase()
-    .channel("reviews-publicas")
-    .on("postgres_changes", { event: "INSERT", schema: "public", table: "reviews" }, ({ new: fila }) => alRecibir(fila))
-    .subscribe();
+  const canal = clienteSupabase().channel("reviews-publicas");
+
+  canal.on(
+    "postgres_changes",
+    {
+      event: "INSERT",
+      schema: "public",
+      table: "reviews"
+    },
+    (payload) => {
+      alRecibir(payload.new);
+    }
+  );
+
+  canal.subscribe();
+
+  return () => {
+    canal.unsubscribe();
+  };
 }

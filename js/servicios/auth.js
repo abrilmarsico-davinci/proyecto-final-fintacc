@@ -23,14 +23,18 @@
  * @returns {Promise<{ necesitaConfirmacion: boolean }>} Indica si hay que confirmar el email antes de ingresar.
  */
 async function registrarUsuario({ nombre, email, clave }) {
-  const respuesta = datosDe(
-    await clienteSupabase().auth.signUp({
-      email,
-      password: clave,
-      options: { data: { full_name: nombre } }
-    })
-  );
-  return { necesitaConfirmacion: !respuesta.session };
+  const { data, error } = await clienteSupabase().auth.signUp({
+    email,
+    password: clave,
+    options: { data: { full_name: nombre } }
+  });
+
+  if (error) {
+    console.error("Error al crear la cuenta: ", error);
+    throw new Error(error.message);
+  }
+
+  return { necesitaConfirmacion: !data.session };
 }
 
 /**
@@ -39,7 +43,12 @@ async function registrarUsuario({ nombre, email, clave }) {
  * @returns {Promise<void>}
  */
 async function iniciarSesion({ email, clave }) {
-  datosDe(await clienteSupabase().auth.signInWithPassword({ email, password: clave }));
+  const { error } = await clienteSupabase().auth.signInWithPassword({ email, password: clave });
+
+  if (error) {
+    console.error("Error al iniciar sesión: ", error);
+    throw new Error(error.message);
+  }
 }
 
 /**
@@ -48,7 +57,11 @@ async function iniciarSesion({ email, clave }) {
  */
 async function cerrarSesion() {
   const { error } = await clienteSupabase().auth.signOut();
-  if (error) throw new Error(error.message);
+
+  if (error) {
+    console.error("Error al cerrar sesión: ", error);
+    throw new Error(error.message);
+  }
 }
 
 /**
@@ -57,7 +70,13 @@ async function cerrarSesion() {
  */
 async function obtenerCuenta() {
   const sb = clienteSupabase();
-  const { user: usuario } = datosDe(await sb.auth.getUser());
+  const { data, error } = await sb.auth.getUser();
+
+  if (error) {
+    console.error("Error al obtener el usuario autenticado: ", error);
+    throw new Error(error.message);
+  }
+  const usuario = data.user;
   if (!usuario) throw new Error("No hay una sesión activa.");
 
   const [perfil, movimientos, cupones] = await Promise.all([
@@ -70,11 +89,19 @@ async function obtenerCuenta() {
     sb.from("coupons").select("code,points,discount,status").eq("user_id", usuario.id).order("id", { ascending: false })
   ]);
 
+  // Promise.all devuelve las tres respuestas; si alguna trae error se corta acá
+  for (const respuesta of [perfil, movimientos, cupones]) {
+    if (respuesta.error) {
+      console.error("Error al traer los datos de la cuenta: ", respuesta.error);
+      throw new Error(respuesta.error.message);
+    }
+  }
+
   return {
-    ...datosDe(perfil),
+    ...perfil.data,
     email: usuario.email,
-    movimientos: datosDe(movimientos),
-    cupones: datosDe(cupones)
+    movimientos: movimientos.data,
+    cupones: cupones.data
   };
 }
 
@@ -86,8 +113,13 @@ async function obtenerCuenta() {
  */
 async function actualizarNombre(nombre) {
   const id = await idUsuarioActual();
-  const filas = datosDe(await clienteSupabase().from("profiles").update({ name: nombre }).eq("id", id).select("id"));
-  if (!filas.length) throw new Error("No se pudo actualizar el nombre. Revisá los permisos de la cuenta.");
+  const { data, error } = await clienteSupabase().from("profiles").update({ name: nombre }).eq("id", id).select("id");
+
+  if (error) {
+    console.error("Error al editar el nombre del perfil: ", error);
+    throw new Error(error.message);
+  }
+  if (!data.length) throw new Error("No se pudo actualizar el nombre. Revisá los permisos de la cuenta.");
 }
 
 /**
@@ -96,5 +128,10 @@ async function actualizarNombre(nombre) {
  * @returns {Promise<void>}
  */
 async function cambiarClave(clave) {
-  datosDe(await clienteSupabase().auth.updateUser({ password: clave }));
+  const { error } = await clienteSupabase().auth.updateUser({ password: clave });
+
+  if (error) {
+    console.error("Error al cambiar la contraseña: ", error);
+    throw new Error(error.message);
+  }
 }
