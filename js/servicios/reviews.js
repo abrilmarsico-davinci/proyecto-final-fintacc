@@ -17,7 +17,7 @@ async function obtenerReviews() {
 
   if (error) {
     console.error("Error al traer las reviews: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   return data;
@@ -32,11 +32,14 @@ async function publicarReview({ objetivo, estrellas, texto }) {
   const sb = clienteSupabase();
   const idUsuario = await idUsuarioActual();
 
-  const { data: perfil, error: errorPerfil } = await sb.from("profiles").select("name").eq("id", idUsuario).single();
+  const { data: perfiles, error: errorPerfil } = await sb.from("profiles").select("name").eq("id", idUsuario);
   if (errorPerfil) {
     console.error("Error al traer el nombre del autor de la review: ", errorPerfil);
-    throw new Error(errorPerfil.message);
+    throw new Error(mensajeDeError(errorPerfil));
   }
+  // Como el id es único, llega un solo perfil o ninguno
+  const perfil = perfiles[0];
+  if (!perfil) throw new Error("No encontramos el perfil de tu cuenta. Volvé a ingresar.");
 
   const { data, error } = await sb
     .from("reviews")
@@ -46,7 +49,7 @@ async function publicarReview({ objetivo, estrellas, texto }) {
 
   if (error) {
     console.error("Error al publicar la review: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   return data[0];

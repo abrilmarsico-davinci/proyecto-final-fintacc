@@ -21,7 +21,7 @@ async function listarRegistros(tipo, rol) {
 
   if (error) {
     console.error("Error al traer los registros del backoffice: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   return data;
@@ -38,7 +38,7 @@ async function obtenerRegistro(tipo, id) {
 
   if (error) {
     console.error("Error al traer el registro: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   // El id es único, así que llega un registro o ninguno
@@ -63,7 +63,7 @@ async function guardarRegistro(tipo, datos, id = null) {
 
   if (respuesta.error) {
     console.error("Error al guardar el registro: ", respuesta.error);
-    throw new Error(respuesta.error.message);
+    throw new Error(mensajeDeError(respuesta.error));
   }
 
   invalidarCatalogo();
@@ -80,7 +80,7 @@ async function eliminarRegistro(tipo, id) {
 
   if (error) {
     console.error("Error al eliminar el registro: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   invalidarCatalogo();
@@ -95,7 +95,7 @@ async function obtenerNombresCategorias() {
 
   if (error) {
     console.error("Error al traer las categorías: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   return data.map((c) => c.name);
@@ -110,7 +110,7 @@ async function obtenerProductosParaReceta() {
 
   if (error) {
     console.error("Error al traer los productos para la receta: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   return data;
@@ -131,21 +131,23 @@ async function obtenerDatosEditor(idUsuario) {
       .from("profiles")
       .select("featured_categories, featured_products, featured_stores, logo_url, brand_name, brand_description")
       .eq("id", idUsuario)
-      .single()
   ]);
   // Promise.all devuelve las cuatro respuestas; si alguna trae error se corta acá
   for (const respuesta of [categorias, productos, locales, perfil]) {
     if (respuesta.error) {
       console.error("Error al traer los datos del editor de la marca: ", respuesta.error);
-      throw new Error(respuesta.error.message);
+      throw new Error(mensajeDeError(respuesta.error));
     }
   }
+
+  // Como el id es único, llega un solo perfil o ninguno
+  if (!perfil.data[0]) throw new Error("No encontramos el perfil de la marca. Volvé a ingresar.");
 
   return {
     categorias: categorias.data || [],
     productos: productos.data || [],
     locales: locales.data || [],
-    perfil: perfil.data || {}
+    perfil: perfil.data[0]
   };
 }
 
@@ -161,8 +163,10 @@ async function guardarPerfilPublico(idUsuario, datos) {
 
   if (error) {
     console.error("Error al editar el perfil público de la marca: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
-  if (!data.length) throw new Error("No se pudo actualizar el perfil. Revisá los permisos de la cuenta.");
+  if (!data.length) {
+    throw new Error("No pudimos guardar el perfil. Cerrá sesión, volvé a ingresar y probá de nuevo.");
+  }
   invalidarCatalogo();
 }

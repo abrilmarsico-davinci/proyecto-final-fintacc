@@ -31,7 +31,7 @@ async function registrarUsuario({ nombre, email, clave }) {
 
   if (error) {
     console.error("Error al crear la cuenta: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   return { necesitaConfirmacion: !data.session };
@@ -47,7 +47,7 @@ async function iniciarSesion({ email, clave }) {
 
   if (error) {
     console.error("Error al iniciar sesión: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 }
 
@@ -60,7 +60,7 @@ async function cerrarSesion() {
 
   if (error) {
     console.error("Error al cerrar sesión: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 }
 
@@ -74,13 +74,13 @@ async function obtenerCuenta() {
 
   if (error) {
     console.error("Error al obtener el usuario autenticado: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
   const usuario = data.user;
-  if (!usuario) throw new Error("No hay una sesión activa.");
+  if (!usuario) throw new Error("Tu sesión expiró. Volvé a ingresar.");
 
   const [perfil, movimientos, cupones] = await Promise.all([
-    sb.from("profiles").select("id,name,role,points,earned,brand_name").eq("id", usuario.id).single(),
+    sb.from("profiles").select("id,name,role,points,earned,brand_name").eq("id", usuario.id),
     sb
       .from("movements")
       .select("detail,points,date:created_at")
@@ -93,12 +93,15 @@ async function obtenerCuenta() {
   for (const respuesta of [perfil, movimientos, cupones]) {
     if (respuesta.error) {
       console.error("Error al traer los datos de la cuenta: ", respuesta.error);
-      throw new Error(respuesta.error.message);
+      throw new Error(mensajeDeError(respuesta.error));
     }
   }
 
+  // Como el id es único, llega un solo perfil o ninguno
+  if (!perfil.data[0]) throw new Error("No encontramos el perfil de tu cuenta. Volvé a ingresar.");
+
   return {
-    ...perfil.data,
+    ...perfil.data[0],
     email: usuario.email,
     movimientos: movimientos.data,
     cupones: cupones.data
@@ -117,9 +120,11 @@ async function actualizarNombre(nombre) {
 
   if (error) {
     console.error("Error al editar el nombre del perfil: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
-  if (!data.length) throw new Error("No se pudo actualizar el nombre. Revisá los permisos de la cuenta.");
+  if (!data.length) {
+    throw new Error("No pudimos guardar el nombre. Cerrá sesión, volvé a ingresar y probá de nuevo.");
+  }
 }
 
 /**
@@ -132,6 +137,58 @@ async function cambiarClave(clave) {
 
   if (error) {
     console.error("Error al cambiar la contraseña: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
+}
+
+/*
+ * Sesión con el patrón Observer
+ * El "subject" es el usuario de la sesión actual. Las partes de la aplicación que quieren
+ * enterarse de los cambios (observers) se suscriben con suscribirseASesion() y reciben
+ * los datos cada vez que alguien ingresa, cierra sesión o la sesión vence, incluso desde otra pestaña.
+ */
+
+/** @type {?{ id: string, email: string }} Usuario de la sesión actual, o null sin sesión. */
+let usuarioDeSesion = null;
+
+/** @type {Array<(usuario: ?{ id: string, email: string }) => void>} Observers suscriptos. */
+let observadoresSesion = [];
+
+if (hayConexion()) {
+  // onAuthStateChange se ejecuta al cargar la página con la sesión guardada y en cada cambio de sesión
+  clienteSupabase().auth.onAuthStateChange((evento, sesion) => {
+    if (sesion !== null) {
+      usuarioDeSesion = { id: sesion.user.id, email: sesion.user.email };
+    } else {
+      usuarioDeSesion = null;
+    }
+    notificarATodos();
+  });
+}
+
+/**
+ * Suscribe un observer a los cambios de sesión. Recibe enseguida los datos actuales.
+ * @param {(usuario: ?{ id: string, email: string }) => void} callback Observer a suscribir.
+ * @returns {() => void} Función para cancelar la suscripción.
+ */
+function suscribirseASesion(callback) {
+  observadoresSesion.push(callback);
+  notificar(callback);
+
+  return () => {
+    observadoresSesion = observadoresSesion.filter((observador) => observador !== callback);
+  };
+}
+
+/**
+ * Le pasa a un observer una copia de los datos de la sesión.
+ * @param {(usuario: ?{ id: string, email: string }) => void} callback Observer a notificar.
+ */
+function notificar(callback) {
+  callback(usuarioDeSesion ? { ...usuarioDeSesion } : null);
+}
+
+/** Notifica a todos los observers. */
+function notificarATodos() {
+  observadoresSesion.forEach(notificar);
 }

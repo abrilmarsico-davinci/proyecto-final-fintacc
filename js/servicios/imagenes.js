@@ -22,7 +22,7 @@ async function subirImagen(archivo) {
 
   if (error) {
     console.error("Error al subir la imagen: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   const { data } = sb.storage.from(BUCKET_IMAGENES).getPublicUrl(nombre);

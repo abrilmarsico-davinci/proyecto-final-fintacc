@@ -15,6 +15,6 @@ async function solicitarAltaComercio({ nombre, email, tipo, direccion }) {
 
   if (error) {
     console.error("Error al enviar la solicitud del comercio: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 }

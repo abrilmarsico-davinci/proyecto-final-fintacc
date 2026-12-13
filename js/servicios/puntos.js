@@ -14,7 +14,7 @@ async function canjearPuntos(puntos) {
 
   if (error) {
     console.error("Error al canjear los puntos: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   return data;
@@ -35,7 +35,7 @@ async function acreditarPuntos({ cliente, local, monto, ticket }) {
 
   if (error) {
     console.error("Error al cargar los puntos: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   return data;
@@ -51,7 +51,7 @@ async function validarCupon(codigo) {
 
   if (error) {
     console.error("Error al validar el cupón: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   return data;
@@ -66,7 +66,7 @@ async function obtenerActividadMarca() {
 
   if (error) {
     console.error("Error al traer la actividad de la marca: ", error);
-    throw new Error(error.message);
+    throw new Error(mensajeDeError(error));
   }
 
   return data;

@@ -1,6 +1,6 @@
 -- Fintacc · esquema base para Supabase (PostgreSQL)
 -- Cuentas, locales, solicitudes de comercios, compras, reseñas, cupones y movimientos.
--- Orden: schema.sql, contenido.sql, brand_profiles.sql, marcas-y-contenido.sql, puntos.sql
+-- Las migraciones se ejecutan en el orden de su nombre (fecha y hora).
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,

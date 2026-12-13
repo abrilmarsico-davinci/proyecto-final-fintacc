@@ -1,5 +1,5 @@
 -- Fintacc · edición del perfil personal y reviews en tiempo real
--- Ejecutar después de puntos.sql. Se puede volver a correr sin romper datos existentes.
+-- Se puede volver a correr sin romper datos existentes.
 
 begin;
 
