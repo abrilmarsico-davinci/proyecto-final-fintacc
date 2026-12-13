@@ -162,7 +162,16 @@ async function leerQR(fondo, alLeer) {
     };
     escanear();
   } catch (error) {
-    avisar(error.message || "No se pudo abrir la cámara", "error");
+    // Los errores de la cámara llegan en inglés: se explican según su tipo
+    const mensajes = {
+      NotAllowedError:
+        "Necesitamos permiso para usar la cámara. Habilitalo en el navegador o ingresá el código a mano.",
+      NotFoundError: "No encontramos una cámara en este dispositivo. Ingresá el código a mano.",
+      NotReadableError: "La cámara está siendo usada por otra aplicación. Cerrala y probá de nuevo."
+    };
+    // Los errores propios (name "Error") ya están escritos para el usuario
+    const propio = error.name === "Error" ? error.message : "";
+    avisar(mensajes[error.name] || propio || "No se pudo abrir la cámara. Ingresá el código a mano.", "error");
   }
 }
 

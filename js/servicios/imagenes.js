@@ -15,7 +15,16 @@ async function subirImagen(archivo) {
   const sb = clienteSupabase();
   const idUsuario = await idUsuarioActual();
   const extension = archivo.name.split(".").pop();
-  const nombre = `${idUsuario}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${extension}`;
-  datosDe(await sb.storage.from(BUCKET_IMAGENES).upload(nombre, archivo));
-  return sb.storage.from(BUCKET_IMAGENES).getPublicUrl(nombre).data.publicUrl;
+  // Cada cuenta tiene su carpeta y cada imagen un nombre único, para que no se pisen
+  const nombre = `${idUsuario}/${crypto.randomUUID()}.${extension}`;
+
+  const { error } = await sb.storage.from(BUCKET_IMAGENES).upload(nombre, archivo);
+
+  if (error) {
+    console.error("Error al subir la imagen: ", error);
+    throw new Error(mensajeDeError(error));
+  }
+
+  const { data } = sb.storage.from(BUCKET_IMAGENES).getPublicUrl(nombre);
+  return data.publicUrl;
 }

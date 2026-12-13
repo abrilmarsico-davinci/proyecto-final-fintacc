@@ -72,16 +72,18 @@ Sin Node.js, abrí la carpeta en VS Code y usá **Open with Live Server** sobre 
 ## Configurar Supabase
 
 1. Creá un proyecto en Supabase.
-2. En **SQL Editor**, ejecutá los scripts en este orden (se pueden volver a correr sin romper datos existentes):
+2. En **SQL Editor**, ejecutá las migraciones de `supabase/migrations/` en el orden de su nombre (fecha y hora) y después `supabase/seed.sql`. Todas se pueden volver a correr sin romper datos existentes. Con la CLI de Supabase, `npx supabase db reset` hace lo mismo en una base local.
 
-   | Archivo                           | Qué crea                                                                                                                      |
-   | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-   | `supabase/schema.sql`             | Perfiles, locales, solicitudes de comercios, compras, reseñas, cupones, movimientos, trigger de bienvenida y canje de cupones |
-   | `supabase/contenido.sql`          | Productos, recetas, categorías, datos de los locales, perfil de marca, permisos del backoffice y bucket de imágenes           |
-   | `supabase/brand_profiles.sql`     | Vista pública con el perfil de cada marca                                                                                     |
-   | `supabase/marcas-y-contenido.sql` | Tabla de marcas y edición del perfil público                                                                                  |
-   | `supabase/puntos.sql`             | Carga de puntos, validación de cupones y actividad de la marca                                                                |
-   | `supabase/perfil-y-realtime.sql`  | Edición del nombre del perfil y publicación de la tabla de reviews en Realtime                                                |
+   | Archivo                                                           | Qué crea                                                                                                                      |
+   | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+   | `migrations/20261028144314_esquema_base.sql`                      | Perfiles, locales, solicitudes de comercios, compras, reseñas, cupones, movimientos, trigger de bienvenida y canje de cupones |
+   | `migrations/20261115175507_contenido_y_backoffice.sql`            | Productos, recetas, categorías, datos de los locales, perfil de marca, permisos del backoffice y bucket de imágenes           |
+   | `migrations/20261115175508_perfil_publico_marcas.sql`             | Vista pública con el perfil de cada marca                                                                                     |
+   | `migrations/20261115175509_marcas_y_fotos.sql`                    | Tabla de marcas y edición del perfil público                                                                                  |
+   | `migrations/20261115175510_puntos.sql`                            | Carga de puntos, validación de cupones y actividad de la marca                                                                |
+   | `migrations/20261126091136_perfil_y_realtime.sql`                 | Edición del nombre del perfil y publicación de la tabla de reviews en Realtime                                                |
+   | `migrations/20261213200000_seguridad_privilegios_y_politicas.sql` | Privilegios mínimos (REVOKE / GRANT), una política por cláusula y subida de imágenes solo a la carpeta de cada marca          |
+   | `seed.sql`                                                        | Datos iniciales: marcas, locales, productos y recetas                                                                         |
 
 3. Copiá la URL del proyecto y su **publishable key** (o la clave legacy `anon`) desde la configuración del proyecto.
 4. Pegalas en `js/supabase-config.js`, en `FINTACC_SUPABASE_URL` y `FINTACC_SUPABASE_PUBLISHABLE_KEY`.
@@ -170,7 +172,8 @@ js/pantallas/                      → una función por pantalla
   marca.js, puntos.js, perfil.js, editor-marca.js, backoffice.js, no-encontrada.js
 js/eventos.js                      → delegación de clicks, búsquedas y formularios
 js/router.js                       → router por hash, Realtime y arranque de la app
-supabase/*.sql                     → tablas, RLS, funciones, triggers y Realtime
+supabase/migrations/*.sql          → tablas, RLS, funciones, triggers y Realtime
+supabase/seed.sql                  → datos iniciales del catálogo
 assets/                            → imagotipo, isotipo y favicon de Fintacc
 ```
 

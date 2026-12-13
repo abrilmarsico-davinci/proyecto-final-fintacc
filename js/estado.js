@@ -157,12 +157,25 @@ async function refrescarPuntos() {
   }
 }
 
+/** Carga de la cuenta en curso, para no pedir los mismos datos dos veces a la vez. */
+let cuentaEnCarga = null;
+
 /**
  * Recupera la sesión guardada y carga los datos de la cuenta.
+ * Si ya se está cargando (por ejemplo, desde el login y desde el aviso de sesión), espera esa misma carga.
+ * @returns {Promise<void>}
+ */
+function hidratarCuenta() {
+  if (!cuentaEnCarga) cuentaEnCarga = cargarCuenta().finally(() => (cuentaEnCarga = null));
+  return cuentaEnCarga;
+}
+
+/**
+ * Carga los datos de la cuenta de la sesión actual.
  * Sin sesión, vuelve al estado inicial y muestra la página de bienvenida.
  * @returns {Promise<void>}
  */
-async function hidratarCuenta() {
+async function cargarCuenta() {
   if (!hayConexion()) return;
   try {
     const cuenta = await obtenerCuenta();
@@ -184,6 +197,23 @@ async function hidratarCuenta() {
 }
 
 /**
+ * Escucha los cambios de sesión (patrón Observer del servicio de auth).
+ * Si alguien ingresa, se cargan sus datos; si la sesión se cierra o vence, vuelve a la página de bienvenida.
+ */
+function escucharSesion() {
+  suscribirseASesion((usuario) => {
+    if (usuario && usuario.id !== estado.usuario?.id) {
+      hidratarCuenta();
+    } else if (!usuario && estado.usuario) {
+      estado = { ...estadoInicial(), reviews: estado.reviews };
+      ui.vistaPublica = "bienvenida";
+      location.hash = "";
+      render();
+    }
+  });
+}
+
+/**
  * Carga las reviews publicadas por la comunidad.
  * @returns {Promise<void>}
  */
@@ -201,5 +231,10 @@ async function cargarReviews() {
  */
 async function prepararVista() {
   if (!hayConexion()) return;
-  db = await obtenerCatalogo(estado.usuario);
+  try {
+    db = await obtenerCatalogo(estado.usuario);
+  } catch (error) {
+    // Se conservan los datos que ya estaban cargados
+    avisar(error.message, "error");
+  }
 }

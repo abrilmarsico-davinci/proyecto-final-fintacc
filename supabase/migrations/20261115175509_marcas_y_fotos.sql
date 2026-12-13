@@ -1,5 +1,5 @@
 -- Fintacc · marcas, fotos y perfil de marca
--- Orden: schema.sql, contenido.sql, brand_profiles.sql, marcas-y-contenido.sql, puntos.sql
+-- Las migraciones se ejecutan en el orden de su nombre (fecha y hora).
 
 begin;
 

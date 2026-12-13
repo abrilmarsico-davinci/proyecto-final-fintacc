@@ -66,6 +66,16 @@ async function descargarCatalogo(usuario) {
     sb.from("brands").select("*")
   ]);
 
+  // Si alguna consulta falla, se avisa en vez de mostrar el catálogo incompleto sin explicación
+  for (const respuesta of [productos, locales, recetas, categorias, perfiles, marcas]) {
+    if (respuesta.error) {
+      console.error("Error al traer el catálogo: ", respuesta.error);
+      throw new Error(
+        "No pudimos cargar los locales, productos y recetas. Revisá tu conexión a internet y recargá la página."
+      );
+    }
+  }
+
   const catalogo = {
     productos: productos.data || [],
     locales: locales.data || [],
@@ -118,7 +128,12 @@ async function listarProductos({ busqueda = "", categoria = "Todas", pagina = 0,
   if (usuario?.rol === ROLES.marca) consulta = consulta.eq("merchant_user_id", usuario.id);
 
   const { data, count, error } = await consulta;
-  if (error) throw new Error(error.message);
+
+  if (error) {
+    console.error("Error al traer los productos: ", error);
+    throw new Error(mensajeDeError(error));
+  }
+
   const total = count ?? data.length;
   return { productos: data, total, hayMas: desde + data.length < total };
 }

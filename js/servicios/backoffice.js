@@ -16,7 +16,15 @@ const TABLAS_DB = { productos: "products", locales: "stores", categorias: "categ
 async function listarRegistros(tipo, rol) {
   let consulta = clienteSupabase().from(TABLAS_DB[tipo]).select("*").order("id", { ascending: false });
   if (rol === ROLES.marca) consulta = consulta.eq("merchant_user_id", await idUsuarioActual());
-  return datosDe(await consulta);
+
+  const { data, error } = await consulta;
+
+  if (error) {
+    console.error("Error al traer los registros del backoffice: ", error);
+    throw new Error(mensajeDeError(error));
+  }
+
+  return data;
 }
 
 /**
@@ -26,7 +34,15 @@ async function listarRegistros(tipo, rol) {
  * @returns {Promise<?Object>} El registro o null si no existe.
  */
 async function obtenerRegistro(tipo, id) {
-  return datosDe(await clienteSupabase().from(TABLAS_DB[tipo]).select("*").eq("id", id).maybeSingle());
+  const { data, error } = await clienteSupabase().from(TABLAS_DB[tipo]).select("*").eq("id", id);
+
+  if (error) {
+    console.error("Error al traer el registro: ", error);
+    throw new Error(mensajeDeError(error));
+  }
+
+  // El id es único, así que llega un registro o ninguno
+  return data[0] ?? null;
 }
 
 /**
@@ -38,11 +54,18 @@ async function obtenerRegistro(tipo, id) {
  */
 async function guardarRegistro(tipo, datos, id = null) {
   const tabla = clienteSupabase().from(TABLAS_DB[tipo]);
+  let respuesta;
   if (id) {
-    datosDe(await tabla.update(datos).eq("id", id));
+    respuesta = await tabla.update(datos).eq("id", id);
   } else {
-    datosDe(await tabla.insert({ ...datos, merchant_user_id: await idUsuarioActual() }));
+    respuesta = await tabla.insert({ ...datos, merchant_user_id: await idUsuarioActual() });
   }
+
+  if (respuesta.error) {
+    console.error("Error al guardar el registro: ", respuesta.error);
+    throw new Error(mensajeDeError(respuesta.error));
+  }
+
   invalidarCatalogo();
 }
 
@@ -53,7 +76,13 @@ async function guardarRegistro(tipo, datos, id = null) {
  * @returns {Promise<void>}
  */
 async function eliminarRegistro(tipo, id) {
-  datosDe(await clienteSupabase().from(TABLAS_DB[tipo]).delete().eq("id", id));
+  const { error } = await clienteSupabase().from(TABLAS_DB[tipo]).delete().eq("id", id);
+
+  if (error) {
+    console.error("Error al eliminar el registro: ", error);
+    throw new Error(mensajeDeError(error));
+  }
+
   invalidarCatalogo();
 }
 
@@ -62,8 +91,14 @@ async function eliminarRegistro(tipo, id) {
  * @returns {Promise<string[]>}
  */
 async function obtenerNombresCategorias() {
-  const filas = datosDe(await clienteSupabase().from("categories").select("name"));
-  return filas.map((c) => c.name);
+  const { data, error } = await clienteSupabase().from("categories").select("name");
+
+  if (error) {
+    console.error("Error al traer las categorías: ", error);
+    throw new Error(mensajeDeError(error));
+  }
+
+  return data.map((c) => c.name);
 }
 
 /**
@@ -71,7 +106,14 @@ async function obtenerNombresCategorias() {
  * @returns {Promise<Array<{ id: string, name: string, brand: ?string, store_ids: string[] }>>}
  */
 async function obtenerProductosParaReceta() {
-  return datosDe(await clienteSupabase().from("products").select("id, name, brand, store_ids").order("name"));
+  const { data, error } = await clienteSupabase().from("products").select("id, name, brand, store_ids").order("name");
+
+  if (error) {
+    console.error("Error al traer los productos para la receta: ", error);
+    throw new Error(mensajeDeError(error));
+  }
+
+  return data;
 }
 
 /**
@@ -89,13 +131,23 @@ async function obtenerDatosEditor(idUsuario) {
       .from("profiles")
       .select("featured_categories, featured_products, featured_stores, logo_url, brand_name, brand_description")
       .eq("id", idUsuario)
-      .single()
   ]);
+  // Promise.all devuelve las cuatro respuestas; si alguna trae error se corta acá
+  for (const respuesta of [categorias, productos, locales, perfil]) {
+    if (respuesta.error) {
+      console.error("Error al traer los datos del editor de la marca: ", respuesta.error);
+      throw new Error(mensajeDeError(respuesta.error));
+    }
+  }
+
+  // Como el id es único, llega un solo perfil o ninguno
+  if (!perfil.data[0]) throw new Error("No encontramos el perfil de la marca. Volvé a ingresar.");
+
   return {
-    categorias: datosDe(categorias) || [],
-    productos: datosDe(productos) || [],
-    locales: datosDe(locales) || [],
-    perfil: datosDe(perfil) || {}
+    categorias: categorias.data || [],
+    productos: productos.data || [],
+    locales: locales.data || [],
+    perfil: perfil.data[0]
   };
 }
 
@@ -107,7 +159,14 @@ async function obtenerDatosEditor(idUsuario) {
  * @throws {Error} Si la política de la tabla no permite el cambio.
  */
 async function guardarPerfilPublico(idUsuario, datos) {
-  const filas = datosDe(await clienteSupabase().from("profiles").update(datos).eq("id", idUsuario).select("id"));
-  if (!filas.length) throw new Error("No se pudo actualizar el perfil. Revisá los permisos de la cuenta.");
+  const { data, error } = await clienteSupabase().from("profiles").update(datos).eq("id", idUsuario).select("id");
+
+  if (error) {
+    console.error("Error al editar el perfil público de la marca: ", error);
+    throw new Error(mensajeDeError(error));
+  }
+  if (!data.length) {
+    throw new Error("No pudimos guardar el perfil. Cerrá sesión, volvé a ingresar y probá de nuevo.");
+  }
   invalidarCatalogo();
 }

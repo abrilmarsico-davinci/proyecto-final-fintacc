@@ -109,7 +109,7 @@ async function iniciarAplicacion() {
     suscribirReviews(recibirReview);
   }
   render();
-  hidratarCuenta();
+  escucharSesion();
 }
 
 iniciarAplicacion();
