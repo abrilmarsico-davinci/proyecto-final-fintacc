@@ -25,10 +25,15 @@ function pantallaInicio() {
         </div>
         <a class="bloque petroleo" href="#/productos"><span class="flecha" aria-hidden="true">↗</span><p class="grande">${misProductos.length}</p><h3>productos</h3></a>
         <a class="bloque menta" href="#/locales"><span class="flecha" aria-hidden="true">↗</span><p class="grande">${misLocales.length}</p><h3>locales</h3></a>
-        <a class="bloque ancho naranja ocupa-dos" href="#/puntos"><span class="flecha" aria-hidden="true">↗</span>
+        <a class="bloque ancho naranja" href="#/puntos"><span class="flecha" aria-hidden="true">↗</span>
           <p class="chico">Puntos</p>
           <h3>Gestión de puntos</h3>
           <p class="chico">Cargá puntos por compras, validá cupones y mirá la actividad de tus locales.</p>
+        </a>
+        <a class="bloque ancho marron" href="#/plan"><span class="flecha" aria-hidden="true">↗</span>
+          <p class="chico">Mi plan</p>
+          <h3>${planActual() ? `Plan ${escapar(planActual().name)}` : "Sin plan activo"}</h3>
+          <p class="chico">${planActual() ? "Mirá tus beneficios o cambiá de plan." : "Elegí un plan para cargar productos, locales y puntos."}</p>
         </a>
       </section>
       
@@ -69,6 +74,13 @@ function pantallaInicio() {
       <a class="bloque marron" href="#/puntos"><span class="flecha" aria-hidden="true">↗</span><p class="grande">${estado.cupones.length}</p><h3>cupones activos</h3></a>
     </section>
     
+    ${
+      (db.destacadas || []).length
+        ? `<section class="seccion"><div class="seccion-titulo"><h2>Marcas destacadas</h2><a href="#/locales">Ver locales</a></div>
+      <div class="grilla">${db.destacadas.map(tarjetaMarcaDestacada).join("")}</div></section>`
+        : ""
+    }
+
     <section class="seccion"><div class="seccion-titulo"><h2>Recetas para vos</h2><a href="#/recetas">Ver todas</a></div>
       ${recetas.length ? `<div class="grilla">${recetas.slice(0, 4).map(tarjetaReceta).join("")}</div>` : vacio("Sin recetas por ahora", "Pronto vamos a sumar más recetas.")}
     </section>
@@ -78,4 +90,19 @@ function pantallaInicio() {
     </section>
   `
   );
+}
+
+/**
+ * Tarjeta de una marca destacada (plan Full) con enlace a su perfil público.
+ * @param {{ id: string, name: string, brand_name: ?string, brand_description: ?string, logo_url: ?string }} marca Fila de featured_brands.
+ * @returns {string} HTML de la tarjeta.
+ */
+function tarjetaMarcaDestacada(marca) {
+  const nombre = marca.brand_name || marca.name || "Marca";
+  return `
+    <a class="caja marca-destacada" href="#/marca-publica/${encodeURIComponent(marca.id)}">
+      ${urlSegura(marca.logo_url) ? `<img src="${urlSegura(marca.logo_url)}" alt="Logo de ${escapar(nombre)}" loading="lazy">` : ""}
+      <h3>${escapar(nombre)}</h3>
+      ${marca.brand_description ? `<p class="suave chico">${escapar(marca.brand_description)}</p>` : ""}
+    </a>`;
 }

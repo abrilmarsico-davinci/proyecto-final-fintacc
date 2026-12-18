@@ -36,6 +36,7 @@ function render() {
     puntos: pantallaPuntos,
     perfil: pantallaPerfil,
     backoffice: pantallaBackoffice,
+    plan: pantallaPlanes,
     "marca-publica": () => pantallaMarcaPublica(id)
   };
   app.innerHTML = (rutas[seccion] || pantallaNoEncontrada)();
@@ -47,6 +48,8 @@ function render() {
   if (seccion === "perfil" && estado.usuario.rol === ROLES.marca && ui.pestanaPerfil === "publico")
     cargarEditorPublico();
   if (seccion === "backoffice") cargarTablaBackoffice(ui.pestanaBackoffice || "productos", estado.usuario.rol);
+  if (seccion === "plan" && estado.usuario.rol === ROLES.administracion) cargarSuscripcionesAdministracion();
+  if (seccion === "plan" && estado.suscripcion?.status === "pending") esperarConfirmacionDelPago();
 }
 
 /**
@@ -104,6 +107,10 @@ document.querySelector(".saltar-contenido")?.addEventListener("click", (e) => {
  * @returns {Promise<void>}
  */
 async function iniciarAplicacion() {
+  // Al volver de pagar, Mercado Pago agrega ?preapproval_id=... a la dirección: se abre Mi plan
+  if (new URLSearchParams(location.search).has("preapproval_id")) {
+    history.replaceState(null, "", `${location.pathname}#/plan`);
+  }
   if (hayConexion()) {
     await Promise.all([prepararVista(), cargarReviews()]);
     suscribirReviews(recibirReview);

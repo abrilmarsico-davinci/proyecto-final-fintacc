@@ -1,10 +1,22 @@
 -- Fintacc · datos iniciales (seeder)
--- Marcas, locales, productos y recetas reales sin TACC de CABA, tomados de fuentes públicas.
+-- Planes de suscripción para las marcas, y marcas, locales, productos y recetas reales sin TACC de CABA,
+-- tomados de fuentes públicas.
 -- Se ejecuta después de las migraciones. Si un registro ya existe, no se modifica (on conflict do nothing).
 -- Las cuentas dueñas (owner_user_id, merchant_user_id) no se incluyen: se asignan después,
 -- como explica el README en "Preparar una cuenta de marca para la demo".
 
 begin;
+
+-- plans (3). Precios mensuales en pesos argentinos.
+insert into public.plans (id, name, description, price, max_products, max_stores, points, featured, stats, position)
+values ('basico', 'Básico', 'Para empezar a estar en el mapa de la comunidad celíaca.', 20000, 20, 1, false, false, false, 1)
+on conflict (id) do nothing;
+insert into public.plans (id, name, description, price, max_products, max_stores, points, featured, stats, position)
+values ('intermedio', 'Intermedio', 'Para fidelizar clientes con puntos y cupones en tus locales.', 45000, 100, 5, true, false, false, 2)
+on conflict (id) do nothing;
+insert into public.plans (id, name, description, price, max_products, max_stores, points, featured, stats, position)
+values ('full', 'Full', 'Para crecer con visibilidad destacada y estadísticas de tus ventas.', 70000, null, null, true, true, true, 3)
+on conflict (id) do nothing;
 
 -- brands (16)
 insert into public.brands (id, name, description, logo_url, website, instagram, created_at)

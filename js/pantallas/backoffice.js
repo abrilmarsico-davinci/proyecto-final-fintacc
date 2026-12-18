@@ -35,6 +35,8 @@ function pantallaBackoffice() {
       ${rol === ROLES.administracion ? `<button data-accion="backoffice-pestana" data-valor="recetas" aria-pressed="${pestana === "recetas"}">Recetas</button>` : ""}
     </div>
 
+    ${rol === ROLES.marca ? avisoPlanBackoffice() : ""}
+
     <section class="caja caja-backoffice">
       <div class="cabecera-backoffice">
         <h2 class="capitalizar">Gestión de ${pestana}</h2>
@@ -46,6 +48,21 @@ function pantallaBackoffice() {
     </section>
   `
   );
+}
+
+/**
+ * Recuerda a la marca qué le permite cargar su plan, o que necesita uno.
+ * @returns {string} HTML del aviso.
+ */
+function avisoPlanBackoffice() {
+  const plan = planActual();
+  if (!plan) {
+    return `<div class="caja aviso-plan"><h2>Necesitás un plan para cargar productos y locales</h2>
+      <p class="suave mb-20">Podés editar lo que ya está cargado. Para sumar productos y locales nuevos, elegí un plan.</p>
+      <a class="boton boton-chico" href="#/plan">Ver planes</a></div>`;
+  }
+  const limite = (maximo, plural) => (maximo ? `hasta ${maximo} ${plural}` : `${plural} sin límite`);
+  return `<p class="suave chico mb-16">Plan ${escapar(plan.name)}: ${limite(plan.max_products, "productos")} y ${limite(plan.max_stores, "locales")}. <a href="#/plan">Cambiar de plan</a></p>`;
 }
 
 /**

@@ -40,7 +40,7 @@ function pantallaAcceso() {
   const registro = ui.vistaPublica === "registro";
   const e = ui.borrador.errores || {};
   return `${barraPublica()}<main class="acceso" id="contenido" tabindex="-1">
-    ${panelMarca(registro ? "Tu alimentación, simplificada." : "Qué bueno verte de nuevo.", registro ? "Creá tu cuenta y recibí 50 puntos de bienvenida." : "Ingresá para seguir encontrando productos y locales sin TACC.")}
+    ${panelMarca(registro ? "Tu alimentación, simplificada." : "Qué bueno verte de nuevo.", registro ? `Creá tu cuenta y recibí ${BONO_BIENVENIDA} puntos de bienvenida.` : "Ingresá para seguir encontrando productos y locales sin TACC.")}
     <div class="formulario">
       <button class="volver sin-margen" data-accion="ir-bienvenida">← Volver</button>
       <h1>${registro ? "Creá tu cuenta" : "Ingresá"}</h1>

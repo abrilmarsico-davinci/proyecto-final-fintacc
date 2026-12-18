@@ -12,6 +12,8 @@
  * @property {Array<{ detalle: string, puntos: number, fecha: string }>} historial Movimientos de puntos.
  * @property {Array<{ codigo: string, descuento: number, puntos: number, estado: string }>} cupones Cupones del usuario.
  * @property {Array<{ id: number, objetivo: string, autor: string, estrellas: number, texto: string }>} reviews Reviews de la comunidad.
+ * @property {Plan[]} planes Planes de suscripción (solo marcas y administración).
+ * @property {?{ id: number, plan_id: string, status: string, next_payment_date: ?string }} suscripcion Suscripción de la marca.
  */
 
 /**
@@ -24,7 +26,9 @@ const estadoInicial = () => ({
   puntosGanados: 0,
   historial: [],
   cupones: [],
-  reviews: []
+  reviews: [],
+  planes: [],
+  suscripcion: null
 });
 
 /** @type {EstadoSesion} */
@@ -34,7 +38,7 @@ let estado = estadoInicial();
  * Catálogo descargado de Supabase que usan las pantallas.
  * @type {Catalogo}
  */
-let db = { productos: [], locales: [], recetas: [], categorias: [], perfiles: [], marcas: [] };
+let db = { productos: [], locales: [], recetas: [], categorias: [], perfiles: [], marcas: [], destacadas: [] };
 
 /** Estado de la interfaz: filtros, pestañas, pasos y menús abiertos. */
 let ui = {
@@ -187,6 +191,7 @@ async function cargarCuenta() {
       nombreMarca: cuenta.brand_name
     };
     aplicarPuntos(cuenta);
+    await cargarSuscripcion();
     await cargarReviews();
     await prepararVista();
     render();
@@ -194,6 +199,39 @@ async function cargarCuenta() {
     estado = { ...estadoInicial(), reviews: estado.reviews };
     render();
   }
+}
+
+/**
+ * Carga los planes y, si la cuenta es de marca, su suscripción. Si falla, la marca se ve sin plan.
+ * @returns {Promise<void>}
+ */
+async function cargarSuscripcion() {
+  if (!esGestorPuntos()) return;
+  try {
+    estado.planes = await listarPlanes();
+    estado.suscripcion = estado.usuario.rol === ROLES.marca ? await obtenerMiSuscripcion() : null;
+  } catch (_) {
+    estado.suscripcion = null;
+  }
+}
+
+/**
+ * Plan vigente de la marca: el de su suscripción autorizada. La administración no tiene plan ni límites.
+ * @returns {?Plan} El plan o null si la marca no tiene uno activo.
+ */
+function planActual() {
+  if (estado.suscripcion?.status !== "authorized") return null;
+  return estado.planes.find((p) => p.id === estado.suscripcion.plan_id) || null;
+}
+
+/**
+ * Indica si la cuenta puede usar un beneficio. La administración puede usar todos.
+ * @param {"points"|"featured"|"stats"} beneficio Columna del plan.
+ * @returns {boolean}
+ */
+function tieneBeneficio(beneficio) {
+  if (estado.usuario?.rol === ROLES.administracion) return true;
+  return Boolean(planActual()?.[beneficio]);
 }
 
 /**

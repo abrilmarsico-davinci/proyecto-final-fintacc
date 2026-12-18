@@ -12,6 +12,7 @@
  * @property {Object[]} categorias Filas de la tabla categories.
  * @property {Object[]} perfiles Filas de la vista brand_profiles.
  * @property {Object[]} marcas Filas de la tabla brands.
+ * @property {Object[]} destacadas Filas de la vista featured_brands (marcas con plan Full).
  */
 
 /** Tiempo que el catálogo descargado se considera vigente, en milisegundos. */
@@ -57,13 +58,14 @@ async function descargarCatalogo(usuario) {
   const sb = clienteSupabase();
   const esMarca = usuario?.rol === ROLES.marca;
 
-  const [productos, locales, recetas, categorias, perfiles, marcas] = await Promise.all([
+  const [productos, locales, recetas, categorias, perfiles, marcas, destacadas] = await Promise.all([
     sb.from("products").select("*"),
     sb.from("stores").select("*"),
     esMarca ? Promise.resolve({ data: [] }) : sb.from("recipes").select("*"),
     sb.from("categories").select("*"),
     sb.from("brand_profiles").select("*"),
-    sb.from("brands").select("*")
+    sb.from("brands").select("*"),
+    esMarca ? Promise.resolve({ data: [] }) : sb.from("featured_brands").select("*")
   ]);
 
   // Si alguna consulta falla, se avisa en vez de mostrar el catálogo incompleto sin explicación
@@ -82,7 +84,9 @@ async function descargarCatalogo(usuario) {
     recetas: recetas.data || [],
     categorias: categorias.data || [],
     perfiles: perfiles.data || [],
-    marcas: marcas.data || []
+    marcas: marcas.data || [],
+    // Las destacadas son un extra: si no llegan, el inicio se muestra sin esa sección
+    destacadas: destacadas.data || []
   };
 
   if (esMarca) {

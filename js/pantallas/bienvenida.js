@@ -40,7 +40,7 @@ function pantallaBienvenida() {
         <div class="portada-tarjetas">
           ${localDestacado ? `<div class="fila"><span class="icono t-menta">${icono("cubiertos")}</span><div class="cuerpo"><h3>${escapar(localDestacado.name || localDestacado.nombre)}</h3><span class="meta">${escapar(localDestacado.type || localDestacado.tipo || "Restaurante")} · ${escapar(localDestacado.barrio || localDestacado.address || localDestacado.direccion || "")}</span><span class="sello">100% sin TACC</span></div></div>` : ""}
           ${recetaDestacada ? `<div class="fila"><span class="icono t-menta">${icono("cuenco")}</span><div class="cuerpo"><h3>${escapar(recetaDestacada.nombre)}</h3><span class="meta">${escapar(recetaDestacada.momento)} · ${recetaDestacada.minutos} min</span><span class="sello">Sin TACC</span></div></div>` : ""}
-          <div class="fila"><span class="icono t-naranja">${icono("ticket")}</span><div class="cuerpo"><h3>+50 puntos</h3><span class="meta">Bono de bienvenida al registrarte</span></div></div>
+          <div class="fila"><span class="icono t-naranja">${icono("ticket")}</span><div class="cuerpo"><h3>+${BONO_BIENVENIDA} puntos</h3><span class="meta">Bono de bienvenida al registrarte</span></div></div>
         </div>
       </div>
       ${selloGiratorio()}
@@ -51,7 +51,7 @@ function pantallaBienvenida() {
     <section class="franja" id="como-funciona"><div class="contenedor">
       <div class="encabezado-franja"><h2>Cómo funciona</h2><p class="intro">Todo lo que ves en la plataforma es sin TACC. Vos solo elegís qué necesitás hoy.</p></div>
       <div class="linea-tiempo">
-        <div class="hito"><span class="numero" aria-hidden="true">01</span><h3>Creá tu cuenta</h3><p class="suave">En un minuto y gratis. Recibís 50 puntos de bienvenida.</p></div>
+        <div class="hito"><span class="numero" aria-hidden="true">01</span><h3>Creá tu cuenta</h3><p class="suave">En un minuto y gratis. Recibís ${BONO_BIENVENIDA} puntos de bienvenida para usar en las marcas aliadas.</p></div>
         <div class="hito"><span class="numero" aria-hidden="true">02</span><h3>Encontrá productos y locales sin TACC</h3><p class="suave">Recetas, productos y locales sin TACC, sin tener que preguntar diez veces.</p></div>
         <div class="hito"><span class="numero" aria-hidden="true">03</span><h3>Sumá puntos</h3><p class="suave">Cada compra en un comercio aliado suma puntos que canjeás por descuentos.</p></div>
       </div>

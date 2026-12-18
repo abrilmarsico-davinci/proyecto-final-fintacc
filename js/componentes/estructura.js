@@ -43,6 +43,7 @@ function barraSuperior(actual) {
         <nav class="menu solo-escritorio" aria-label="Navegación principal">
           ${seccionesVisibles.map(([id, texto, href]) => `<a href="${href}" ${actual === id ? 'aria-current="page"' : ""}>${texto}</a>`).join("")}
           ${esAdministracionOMarca ? `<a href="#/backoffice" ${actual === "backoffice" ? 'aria-current="page"' : ""} class="enlace-backoffice">Backoffice</a>` : ""}
+          ${esAdministracionOMarca ? `<a href="#/plan" ${actual === "plan" ? 'aria-current="page"' : ""}>${estado.usuario.rol === ROLES.marca ? "Mi plan" : "Suscripciones"}</a>` : ""}
           <a href="#/perfil" ${actual === "perfil" ? 'aria-current="page"' : ""}>Mi perfil</a>
         </nav>
 
