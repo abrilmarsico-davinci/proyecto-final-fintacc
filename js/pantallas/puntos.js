@@ -8,6 +8,19 @@
  * @returns {string} HTML de la pantalla.
  */
 function pantallaPuntos() {
+  if (esGestorPuntos() && !tieneBeneficio("points")) {
+    return estructuraPagina(
+      "puntos",
+      `
+      <div class="cabecera-pagina"><h1>Gestión de puntos</h1></div>
+      <section class="caja aviso-plan">
+        <h2>Sumá puntos y cupones a tu marca</h2>
+        <p class="suave mb-20">Con los planes Intermedio y Full cargás puntos en la caja escaneando el QR del cliente y validás sus cupones de descuento. Así vuelven a comprar en tus locales.</p>
+        <a class="boton boton-naranja" href="#/plan">Ver planes</a>
+      </section>`
+    );
+  }
+
   if (esGestorPuntos()) {
     return estructuraPagina(
       "puntos",
@@ -27,6 +40,7 @@ function pantallaPuntos() {
           <button class="boton boton-blanco" data-accion="escanear-canje">Validar cupón</button>
         </div>
       </section>
+      ${tieneBeneficio("stats") ? '<section class="seccion"><h2 class="mb-16">Este mes</h2><div class="datos" id="estadisticas-puntos"></div></section>' : ""}
       <div class="seccion">
         <div class="cabecera-pagina mb-16"><h2>Actividad</h2><button class="boton boton-chico boton-secundario" data-accion="actualizar-actividad">Actualizar</button></div>
         <div class="caja" id="actividad-puntos"><p class="suave">Cargando…</p></div>
@@ -76,6 +90,7 @@ async function cargarActividadPuntos() {
   if (!contenedor) return;
   try {
     const filas = await obtenerActividadMarca();
+    mostrarEstadisticas(filas);
     contenedor.innerHTML = filas.length
       ? filas
           .map(
@@ -91,4 +106,33 @@ async function cargarActividadPuntos() {
   } catch (error) {
     contenedor.innerHTML = `<p class="error">${escapar(error.message)}</p>`;
   }
+}
+
+/**
+ * Estadísticas del mes en curso (plan Full y administración), calculadas con la actividad de la marca.
+ * @param {Array<{ tipo: string, fecha: string, puntos: number, monto: number }>} filas Compras y canjes.
+ */
+function mostrarEstadisticas(filas) {
+  const contenedor = document.getElementById("estadisticas-puntos");
+  if (!contenedor) return;
+
+  const hoy = new Date();
+  const delMes = filas.filter((f) => {
+    const fecha = new Date(f.fecha);
+    return fecha.getMonth() === hoy.getMonth() && fecha.getFullYear() === hoy.getFullYear();
+  });
+  const compras = delMes.filter((f) => f.tipo === "compra");
+  const canjes = delMes.filter((f) => f.tipo === "canje");
+  const sumar = (lista, campo) => lista.reduce((total, f) => total + Math.abs(f[campo] || 0), 0);
+
+  const datos = [
+    ["Compras con puntos", compras.length],
+    ["Vendido con clientes Fintacc", pesos(sumar(compras, "monto"))],
+    ["Puntos entregados", sumar(compras, "puntos")],
+    ["Cupones validados", canjes.length],
+    ["Descuentos aplicados", pesos(sumar(canjes, "monto"))]
+  ];
+  contenedor.innerHTML = datos
+    .map(([texto, valor]) => `<div class="caja"><p class="chico suave">${texto}</p><p class="numero-mediano">${valor}</p></div>`)
+    .join("");
 }

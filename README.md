@@ -7,16 +7,17 @@ Plataforma web responsive para personas celíacas, hecha con **HTML, CSS, JavaSc
 
 ## Funcionalidades
 
-| Módulo     | Qué se puede hacer                                                                                                                                                                         |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Bienvenida | Página pública que presenta la plataforma: cómo funciona, módulos y sección para comercios aliados.                                                                                        |
-| Cuenta     | Registro, ingreso y cierre de sesión con Supabase Auth. Desde el perfil se cambia el nombre y la contraseña.                                                                               |
-| Recetas    | Recetas sin TACC: buscar, filtrar por momento del día, ver información nutricional, marcar ingredientes y cocinar en modo paso a paso.                                                     |
-| Productos  | Productos sin TACC: buscar por nombre o marca, filtrar por categoría y ver en qué locales comprar cada producto. El listado se pagina en la base y carga más productos al hacer scroll.    |
-| Locales    | Lista y mapa, filtro por cercanía (1, 3 o 5 km), buscador, horario, menú sin TACC, logo y perfil de la marca.                                                                              |
-| Comunidad  | Leer y publicar reviews de otras personas celíacas con puntuación en locales y productos. Las reviews nuevas aparecen en tiempo real.                                                      |
-| Puntos     | El cliente muestra su código Fintacc en la caja y la marca carga la compra (1 punto cada $1.000). El cliente canjea puntos por cupones con QR y la marca los valida.                       |
-| Marcas     | Perfil público de cada marca con descripción, sitio web, Instagram, locales y productos. Las marcas con cuenta editan su perfil y cargan productos, locales y recetas desde el backoffice. |
+| Módulo     | Qué se puede hacer                                                                                                                                                                                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bienvenida | Página pública que presenta la plataforma: cómo funciona, módulos y sección para comercios aliados.                                                                                                                                                                                         |
+| Cuenta     | Registro, ingreso y cierre de sesión con Supabase Auth. Desde el perfil se cambia el nombre y la contraseña.                                                                                                                                                                                |
+| Recetas    | Recetas sin TACC: buscar, filtrar por momento del día, ver información nutricional, marcar ingredientes y cocinar en modo paso a paso.                                                                                                                                                      |
+| Productos  | Productos sin TACC: buscar por nombre o marca, filtrar por categoría y ver en qué locales comprar cada producto. El listado se pagina en la base y carga más productos al hacer scroll.                                                                                                     |
+| Locales    | Lista y mapa, filtro por cercanía (1, 3 o 5 km), buscador, horario, menú sin TACC, logo y perfil de la marca.                                                                                                                                                                               |
+| Comunidad  | Leer y publicar reviews de otras personas celíacas con puntuación en locales y productos. Las reviews nuevas aparecen en tiempo real.                                                                                                                                                       |
+| Puntos     | Cada cuenta nueva recibe 200 puntos de bienvenida. El cliente muestra su código Fintacc en la caja y la marca carga la compra (1 punto cada $1.000). El cliente canjea puntos por cupones con QR y la marca los valida.                                                                     |
+| Planes     | Las marcas pagan una suscripción mensual con Mercado Pago (Básico, Intermedio o Full) que define cuántos productos y locales cargan, si usan puntos y cupones, si aparecen destacadas y si ven estadísticas. La administración ve todas las suscripciones y puede asignar planes sin cobro. |
+| Marcas     | Perfil público de cada marca con descripción, sitio web, Instagram, locales y productos. Las marcas con cuenta editan su perfil y cargan productos, locales y recetas desde el backoffice.                                                                                                  |
 
 Cuentas, marcas, locales, productos, recetas, reseñas, puntos y cupones se guardan en Supabase. Los locales, productos y marcas cargados son comercios reales sin TACC de CABA, tomados de fuentes públicas; ninguno figura como verificado hasta que el equipo lo confirme.
 
@@ -83,6 +84,9 @@ Sin Node.js, abrí la carpeta en VS Code y usá **Open with Live Server** sobre 
    | `migrations/20261115175510_puntos.sql`                            | Carga de puntos, validación de cupones y actividad de la marca                                                                |
    | `migrations/20261126091136_perfil_y_realtime.sql`                 | Edición del nombre del perfil y publicación de la tabla de reviews en Realtime                                                |
    | `migrations/20261213200000_seguridad_privilegios_y_politicas.sql` | Privilegios mínimos (REVOKE / GRANT), una política por cláusula y subida de imágenes solo a la carpeta de cada marca          |
+   | `migrations/20261213205000_puntos_de_bienvenida.sql`              | 200 puntos de bienvenida para las cuentas nuevas                                                                              |
+   | `migrations/20261213210000_suscripciones.sql`                     | Planes, suscripciones mensuales de las marcas y cobros de Mercado Pago (solo lectura desde la web)                            |
+   | `migrations/20261213211000_beneficios_de_planes.sql`              | Límites de cada plan, puntos y cupones según el plan, planes sin cobro y marcas destacadas                                    |
    | `seed.sql`                                                        | Datos iniciales: marcas, locales, productos y recetas                                                                         |
 
 3. Copiá la URL del proyecto y su **publishable key** (o la clave legacy `anon`) desde la configuración del proyecto.
@@ -111,7 +115,41 @@ No uses la `service_role` ni una secret key en el frontend. Las tablas se proteg
    where brand_id = 'cocelia';
    ```
 
-3. Ingresá con esa cuenta: en **Puntos** carga compras y valida cupones; en **Mi perfil → Perfil público** edita su página.
+3. Dale un plan para la demo: ingresá con una cuenta de administración, entrá a **Suscripciones** y asignale el plan Full sin cobro.
+4. Ingresá con esa cuenta: en **Puntos** carga compras y valida cupones; en **Mi perfil → Perfil público** edita su página.
+
+## Planes y suscripción con Mercado Pago
+
+| Plan       | Precio por mes | Locales    | Productos  | Puntos y cupones | Destacada en el inicio | Estadísticas |
+| ---------- | -------------- | ---------- | ---------- | ---------------- | ---------------------- | ------------ |
+| Básico     | $20.000        | 1          | 20         | No               | No                     | No           |
+| Intermedio | $45.000        | 5          | 100        | Sí               | No                     | No           |
+| Full       | $70.000        | Sin límite | Sin límite | Sí               | Sí                     | Sí           |
+
+Los límites se controlan en la base (`check_plan_limit`, `award_points`, `use_coupon`), no solo en la pantalla. Lo que la marca ya cargó sigue publicado aunque cancele o baje de plan.
+
+El cobro mensual usa la API de suscripciones de Mercado Pago (`/preapproval`). Como el access token no puede estar en la web, hay dos Edge Functions de Supabase en `supabase/functions/`:
+
+- `suscripcion`: crea la suscripción en Mercado Pago y devuelve la página de pago, o la cancela.
+- `webhook-mercadopago`: recibe los avisos de Mercado Pago, valida la firma y activa, pausa o cancela el plan, y guarda cada cobro mensual.
+
+Para ponerlo en marcha:
+
+1. En [Mercado Pago Developers](https://www.mercadopago.com.ar/developers/panel/app) creá una aplicación y copiá el **access token** de prueba.
+2. En la aplicación, **Webhooks → Configurar notificaciones**: URL `https://<proyecto>.supabase.co/functions/v1/webhook-mercadopago`, evento **Planes y suscripciones**. Guardá y copiá la **clave secreta**.
+3. Desde la terminal, en la carpeta del proyecto:
+
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <proyecto>
+   npx supabase secrets set MP_ACCESS_TOKEN=<access token> MP_WEBHOOK_SECRET=<clave secreta> SITIO_URL=<url de la web>
+   npx supabase functions deploy suscripcion
+   npx supabase functions deploy webhook-mercadopago --no-verify-jwt
+   ```
+
+   En modo prueba, Mercado Pago pide que paguen cuentas de prueba: agregá `MP_EMAIL_PRUEBA=<email del comprador de prueba>` a los secretos.
+
+4. La marca entra a **Mi plan**, elige uno y paga en Mercado Pago. Al volver, el plan se activa cuando llega el aviso del webhook.
 
 ## Circuito de puntos
 
@@ -158,6 +196,7 @@ js/servicios/                      → toda la comunicación con Supabase
   comercios.js                     → solicitudes de alta de comercios
   imagenes.js                      → subida de imágenes a Storage
   backoffice.js                    → ABM del backoffice y perfil público de la marca
+  suscripciones.js                 → planes, alta y baja en Mercado Pago y planes asignados
 js/utilidades.js                   → formato, escape de HTML, lectura de imágenes y conversiones
 js/estado.js                       → estado de la sesión, catálogo e interfaz
 js/componentes/                    → piezas reutilizables de la interfaz
@@ -169,11 +208,12 @@ js/componentes/                    → piezas reutilizables de la interfaz
   avisos.js                        → avisos globales de información, éxito y error
 js/pantallas/                      → una función por pantalla
   bienvenida.js, acceso.js, inicio.js, recetas.js, productos.js, locales.js,
-  marca.js, puntos.js, perfil.js, editor-marca.js, backoffice.js, no-encontrada.js
+  marca.js, puntos.js, perfil.js, editor-marca.js, backoffice.js, planes.js, no-encontrada.js
 js/eventos.js                      → delegación de clicks, búsquedas y formularios
 js/router.js                       → router por hash, Realtime y arranque de la app
 supabase/migrations/*.sql          → tablas, RLS, funciones, triggers y Realtime
-supabase/seed.sql                  → datos iniciales del catálogo
+supabase/seed.sql                  → planes y datos iniciales del catálogo
+supabase/functions/                → Edge Functions de Mercado Pago (suscripción y webhook)
 assets/                            → imagotipo, isotipo y favicon de Fintacc
 ```
 

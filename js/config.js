@@ -10,6 +10,9 @@ const MARCA = {
   mono: "assets/mono-fintacc.png"
 };
 
+/** Puntos que recibe cada cuenta nueva al registrarse (mismo valor que en la base). */
+const BONO_BIENVENIDA = 200;
+
 /** Pesos de compra necesarios para sumar 1 punto. */
 const PESOS_POR_PUNTO = 1000;
 

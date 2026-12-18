@@ -159,6 +159,36 @@ async function manejarClick(e) {
       }
       return;
     }
+    case "elegir-plan":
+      elemento.disabled = true;
+      try {
+        // Mercado Pago muestra el checkout; al terminar vuelve a #/plan
+        location.href = await suscribirseAPlan(id);
+      } catch (error) {
+        elemento.disabled = false;
+        avisar(error.message, "error");
+      }
+      return;
+    case "cancelar-plan":
+      modalConfirmarCancelarPlan();
+      return;
+    case "actualizar-plan":
+      elemento.disabled = true;
+      await revisarPagoPendiente();
+      return;
+    case "asignar-plan": {
+      const idPlan = document.getElementById(`plan-${id}`)?.value || null;
+      elemento.disabled = true;
+      try {
+        await asignarPlan(id, idPlan);
+        avisar(idPlan ? "Plan asignado." : "Le quitaste el plan a la marca.", "exito");
+        cargarSuscripcionesAdministracion();
+      } catch (error) {
+        elemento.disabled = false;
+        avisar(error.message, "error");
+      }
+      return;
+    }
     case "ver-cupon":
       modalCupon(estado.cupones.find((c) => c.codigo === elemento.dataset.codigo));
       return;
@@ -231,7 +261,7 @@ async function enviarFormularioCuenta(formulario) {
     await hidratarCuenta();
     location.hash = "#/";
     render();
-    avisar(registro ? "Cuenta creada. Sumaste 50 puntos de bienvenida" : "Sesión iniciada", "exito");
+    avisar(registro ? `Cuenta creada. Sumaste ${BONO_BIENVENIDA} puntos de bienvenida` : "Sesión iniciada", "exito");
   } catch (error) {
     ui.borrador = { ...ui.borrador, nombre: datos.nombre, email: datos.email, errores: { general: error.message } };
     render();

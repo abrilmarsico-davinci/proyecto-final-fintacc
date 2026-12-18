@@ -155,8 +155,8 @@ function pantallaPerfil() {
     }
 
     <section class="fila-botones mt-24">
-      ${estado.usuario.rol === ROLES.administracion ? '<a class="boton boton-marron" href="#/backoffice">Panel de administración</a>' : ""}
-      ${estado.usuario.rol === ROLES.marca ? '<a class="boton boton-petroleo" href="#/backoffice">Panel de mi marca</a>' : ""}
+      ${estado.usuario.rol === ROLES.administracion ? '<a class="boton boton-marron" href="#/backoffice">Panel de administración</a><a class="boton boton-secundario" href="#/plan">Suscripciones</a>' : ""}
+      ${estado.usuario.rol === ROLES.marca ? '<a class="boton boton-petroleo" href="#/backoffice">Panel de mi marca</a><a class="boton boton-secundario" href="#/plan">Mi plan</a>' : ""}
       <button class="boton boton-secundario" data-accion="cerrar-sesion">Cerrar sesión</button>
     </section>
   </div>`
