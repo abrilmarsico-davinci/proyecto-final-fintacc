@@ -3,6 +3,13 @@
    Datos personales, contraseña y acceso al editor de la marca.
    ========================================================= */
 
+/** Nombre visible de cada rol de la base. */
+const NOMBRES_DE_ROL = {
+  [ROLES.usuario]: "Usuario",
+  [ROLES.marca]: "Marca",
+  [ROLES.administracion]: "Administración"
+};
+
 /**
  * Perfil: nombre, contraseña y, para las marcas, el editor del perfil público.
  * @returns {string} HTML de la pantalla.
@@ -27,8 +34,8 @@ function pantallaPerfil() {
       esMarca
         ? `
       <div class="selector-vista selector-pestanas" role="group" aria-label="Secciones del perfil">
-        <button data-accion="perfil-pestana" data-valor="personal" aria-pressed="${pestanaActual === "personal"}">Datos personales</button>
-        <button data-accion="perfil-pestana" data-valor="publico" aria-pressed="${pestanaActual === "publico"}">Perfil público</button>
+        <button type="button" data-accion="perfil-pestana" data-valor="personal" aria-pressed="${pestanaActual === "personal"}">Datos personales</button>
+        <button type="button" data-accion="perfil-pestana" data-valor="publico" aria-pressed="${pestanaActual === "publico"}">Perfil público</button>
       </div>
     `
         : ""
@@ -39,7 +46,7 @@ function pantallaPerfil() {
         ? `
       <section class="caja">
         <h2>Datos personales</h2>
-        <p class="suave chico rol-actual">Rol actual: <strong class="capitalizar">${estado.usuario.rol}</strong></p>
+        <p class="suave chico rol-actual">Rol actual: <strong>${NOMBRES_DE_ROL[estado.usuario.rol] || "Usuario"}</strong></p>
         <form class="mt-16" id="formulario-perfil-nombre" novalidate>
           <div class="campo">
             <label for="perfil-nombre">Nombre</label>
@@ -60,7 +67,7 @@ function pantallaPerfil() {
           </div>
           <div class="campo">
             <label for="perfil-confirmacion">Repetí la contraseña</label>
-            <input id="perfil-confirmacion" name="confirmacion" type="password" autocomplete="new-password" required>
+            <input id="perfil-confirmacion" name="confirmacion" type="password" autocomplete="new-password" aria-describedby="error-clave-perfil" required>
           </div>
           <span class="error" id="error-clave-perfil" role="alert"></span>
           <button class="boton boton-chico" type="submit">Cambiar contraseña</button>
@@ -93,7 +100,7 @@ function pantallaPerfil() {
               <img id="logo-editor" src="data:," alt="Logo actual" hidden>
               <label class="boton boton-secundario boton-chico" for="subir-logo">Seleccionar imagen</label>
             </div>
-            <input type="file" id="subir-logo" class="visualmente-oculto" accept="image/*">
+            <input type="file" id="subir-logo" class="visualmente-oculto" accept="image/jpeg,image/png,image/webp">
             <span class="suave chico bloque-texto" id="estado-subida" role="status"></span>
           </div>
           
@@ -127,18 +134,18 @@ function pantallaPerfil() {
             </div>
           </div>
 
-          <button class="boton boton-tinta boton-publicar mt-20" id="boton-guardar-publico">${icono("guardar")} Guardar y publicar</button>
+          <button type="button" class="boton boton-tinta boton-publicar mt-20" id="boton-guardar-publico">${icono("guardar")} Guardar y publicar</button>
         </div>
 
           <div class="editor-vista-previa">
             <div class="vista-previa-herramientas">
-            <button class="boton boton-chico" data-accion="elegir-dispositivo" data-valor="escritorio" aria-pressed="${ui.dispositivoVistaPrevia === "escritorio" || !ui.dispositivoVistaPrevia}">
+            <button type="button" class="boton boton-chico" data-accion="elegir-dispositivo" data-valor="escritorio" aria-pressed="${ui.dispositivoVistaPrevia === "escritorio" || !ui.dispositivoVistaPrevia}">
               ${icono("monitor")} Escritorio
             </button>
-            <button class="boton boton-chico" data-accion="elegir-dispositivo" data-valor="tableta" aria-pressed="${ui.dispositivoVistaPrevia === "tableta"}">
+            <button type="button" class="boton boton-chico" data-accion="elegir-dispositivo" data-valor="tableta" aria-pressed="${ui.dispositivoVistaPrevia === "tableta"}">
               ${icono("tableta")} Tablet
             </button>
-            <button class="boton boton-chico" data-accion="elegir-dispositivo" data-valor="celular" aria-pressed="${ui.dispositivoVistaPrevia === "celular"}">
+            <button type="button" class="boton boton-chico" data-accion="elegir-dispositivo" data-valor="celular" aria-pressed="${ui.dispositivoVistaPrevia === "celular"}">
               ${icono("celular")} Celular
             </button>
           </div>
@@ -157,7 +164,7 @@ function pantallaPerfil() {
     <section class="fila-botones mt-24">
       ${estado.usuario.rol === ROLES.administracion ? '<a class="boton boton-marron" href="#/backoffice">Panel de administración</a><a class="boton boton-secundario" href="#/plan">Suscripciones</a>' : ""}
       ${estado.usuario.rol === ROLES.marca ? '<a class="boton boton-petroleo" href="#/backoffice">Panel de mi marca</a><a class="boton boton-secundario" href="#/plan">Mi plan</a>' : ""}
-      <button class="boton boton-secundario" data-accion="cerrar-sesion">Cerrar sesión</button>
+      <button type="button" class="boton boton-secundario" data-accion="cerrar-sesion">Cerrar sesión</button>
     </section>
   </div>`
   );

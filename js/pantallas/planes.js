@@ -27,7 +27,7 @@ function beneficiosDelPlan(plan) {
     { texto: "Perfil público de marca y lugar en el mapa", incluido: true },
     { texto: cantidad(plan.max_stores, "local", "locales"), incluido: true },
     { texto: cantidad(plan.max_products, "producto", "productos"), incluido: true },
-    { texto: "Reseñas de la comunidad celíaca", incluido: true },
+    { texto: "Reviews de la comunidad celíaca", incluido: true },
     { texto: "Puntos en caja por QR y validación de cupones", incluido: plan.points },
     { texto: "Marca destacada en el inicio de los usuarios", incluido: plan.featured },
     { texto: "Estadísticas mensuales de compras, puntos y canjes", incluido: plan.stats }
@@ -74,7 +74,7 @@ function estadoDeMiPlan() {
   if (suscripcion.status === "pending") {
     return `<div class="caja aviso-plan"><h2>Estamos confirmando tu pago</h2>
       <p class="suave">Elegiste el plan ${escapar(plan.name)}. Cuando Mercado Pago confirme el pago, se activa solo y esta pantalla se actualiza. Puede tardar unos minutos. Si no llegaste a pagar, elegí el plan de nuevo.</p>
-      <div class="fila-botones mt-12"><button class="boton boton-chico" data-accion="actualizar-plan">Actualizar</button></div></div>`;
+      <div class="fila-botones mt-12"><button type="button" class="boton boton-chico" data-accion="actualizar-plan">Actualizar</button></div></div>`;
   }
   const proximoCobro = suscripcion.next_payment_date
     ? ` · Próximo cobro: ${new Date(suscripcion.next_payment_date).toLocaleDateString("es-AR")}`
@@ -82,7 +82,7 @@ function estadoDeMiPlan() {
   return `<div class="caja aviso-plan"><span class="etiqueta etiqueta-petroleo">${ESTADOS_SUSCRIPCION[suscripcion.status]}</span>
     <h2 class="mt-12">Plan ${escapar(plan.name)} · ${pesos(plan.price)} por mes</h2>
     <p class="suave chico">${suscripcion.status === "paused" ? "Tu suscripción está pausada en Mercado Pago. Reactivala desde tu cuenta de Mercado Pago para recuperar los beneficios." : `Los beneficios están activos${proximoCobro}.`}</p>
-    <div class="fila-botones mt-12"><button class="boton boton-chico boton-secundario" data-accion="cancelar-plan">Cancelar suscripción</button></div></div>`;
+    <div class="fila-botones mt-12"><button type="button" class="boton boton-chico boton-secundario" data-accion="cancelar-plan">Cancelar suscripción</button></div></div>`;
 }
 
 /**
@@ -110,7 +110,7 @@ function pantallaPlanes() {
             const esActual = actual?.id === plan.id;
             const boton = esActual
               ? '<p class="etiqueta etiqueta-petroleo">Tu plan actual</p>'
-              : `<button class="boton ${plan.featured ? "boton-naranja" : ""}" data-accion="elegir-plan" data-id="${plan.id}">${actual ? "Cambiar a este plan" : "Elegir plan"}</button>`;
+              : `<button type="button" class="boton ${plan.featured ? "boton-naranja" : ""}" data-accion="elegir-plan" data-id="${plan.id}">${actual ? "Cambiar a este plan" : "Elegir plan"}</button>`;
             return tarjetaPlan(plan, boton, esActual);
           })
           .join("")}
@@ -161,8 +161,8 @@ function modalConfirmarCancelarPlan() {
       Si cancelás, Mercado Pago deja de cobrarte y perdés los beneficios del plan: no vas a poder cargar productos ni locales nuevos, ni puntos. Lo que ya cargaste sigue publicado.
     </p>
     <div class="fila-botones">
-      <button class="boton boton-secundario crecer" data-cerrar>Volver</button>
-      <button class="boton boton-peligro crecer" id="boton-confirmar-cancelar-plan">Cancelar suscripción</button>
+      <button type="button" class="boton boton-secundario crecer" data-cerrar>Volver</button>
+      <button type="button" class="boton boton-peligro crecer" id="boton-confirmar-cancelar-plan">Cancelar suscripción</button>
     </div>
   `);
 
@@ -245,7 +245,7 @@ async function cargarSuscripcionesAdministracion() {
                       : `<span class="asignar-plan">
                     <label class="visualmente-oculto" for="plan-${marca.id}">Plan de ${escapar(marca.brand_name || marca.name || "la marca")}</label>
                     <select id="plan-${marca.id}">${opciones}</select>
-                    <button class="boton boton-chico" data-accion="asignar-plan" data-id="${marca.id}">Guardar</button>
+                    <button type="button" class="boton boton-chico" data-accion="asignar-plan" data-id="${marca.id}">Guardar</button>
                   </span>`
                   }
                 </div>`;

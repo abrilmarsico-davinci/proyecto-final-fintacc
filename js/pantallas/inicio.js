@@ -23,6 +23,7 @@ function pantallaInicio() {
           <h1 class="saludo-grande">Hola, ${escapar(estado.usuario.nombre)}.</h1>
           <p>Gestioná tus productos, locales y canjes desde un solo lugar.</p>
         </div>
+        <h2 class="visualmente-oculto">Accesos rápidos</h2>
         <a class="bloque petroleo" href="#/productos"><span class="flecha" aria-hidden="true">↗</span><p class="grande">${misProductos.length}</p><h3>productos</h3></a>
         <a class="bloque menta" href="#/locales"><span class="flecha" aria-hidden="true">↗</span><p class="grande">${misLocales.length}</p><h3>locales</h3></a>
         <a class="bloque ancho naranja" href="#/puntos"><span class="flecha" aria-hidden="true">↗</span>
@@ -63,6 +64,7 @@ function pantallaInicio() {
         <h1 class="saludo-grande">Hola, ${escapar(estado.usuario.nombre)}.</h1>
         <p>Esto es lo que encontramos para vos hoy.</p>
       </div>
+      <h2 class="visualmente-oculto">Accesos rápidos</h2>
       <a class="bloque ancho petroleo" href="#/puntos"><span class="flecha" aria-hidden="true">↗</span>
         <p class="chico">Tus puntos · nivel ${nivelActual().nombre}</p>
         <p class="grande">${estado.puntos}</p>
@@ -71,7 +73,7 @@ function pantallaInicio() {
       <a class="bloque naranja" href="#/recetas"><span class="flecha" aria-hidden="true">↗</span><p class="grande">${recetas.length}</p><h3>recetas</h3></a>
       <a class="bloque menta" href="#/locales"><span class="flecha" aria-hidden="true">↗</span><p class="grande">${locales.length}</p><h3>locales sin TACC</h3></a>
       <a class="bloque tostado" href="#/productos"><span class="flecha" aria-hidden="true">↗</span><p class="grande">${productos.length}</p><h3>productos</h3></a>
-      <a class="bloque marron" href="#/puntos"><span class="flecha" aria-hidden="true">↗</span><p class="grande">${estado.cupones.length}</p><h3>cupones activos</h3></a>
+      <a class="bloque marron" href="#/puntos"><span class="flecha" aria-hidden="true">↗</span><p class="grande">${estado.cupones.filter((c) => c.estado === "active").length}</p><h3>cupones activos</h3></a>
     </section>
     
     ${

@@ -134,6 +134,13 @@ async function manejarClick(e) {
       ui.pestanaPerfil = valor;
       render();
       break;
+    case "mover-destacado": {
+      const { tipo, id: idDestacado } = elemento.closest(".editor-elemento").dataset;
+      const direccion = elemento.dataset.direccion;
+      cambiarDestacado(tipo, idDestacado, direccion);
+      enfocarEnEditor(tipo, idDestacado, `[data-direccion="${direccion}"]`);
+      return;
+    }
     case "ver-perfil-marca":
       location.hash = `#/marca-publica/${id}`;
       return;
@@ -306,16 +313,23 @@ async function enviarFormularioNombre(formulario) {
 async function enviarFormularioClave(formulario) {
   const { clave, confirmacion } = formulario.elements;
   const error = formulario.querySelector("#error-clave-perfil");
+  clave.removeAttribute("aria-invalid");
+  confirmacion.removeAttribute("aria-invalid");
   let mensaje = "";
-  if (clave.value.length < 8) mensaje = "La contraseña debe tener al menos 8 caracteres.";
-  else if (clave.value !== confirmacion.value) mensaje = "Las contraseñas no coinciden.";
+  let campoConError = null;
+  if (clave.value.length < 8) {
+    mensaje = "La contraseña debe tener al menos 8 caracteres.";
+    campoConError = clave;
+  } else if (clave.value !== confirmacion.value) {
+    mensaje = "Las contraseñas no coinciden.";
+    campoConError = confirmacion;
+  }
   error.textContent = mensaje;
-  if (mensaje) {
-    clave.setAttribute("aria-invalid", "true");
-    clave.focus();
+  if (campoConError) {
+    campoConError.setAttribute("aria-invalid", "true");
+    campoConError.focus();
     return;
   }
-  clave.removeAttribute("aria-invalid");
   const boton = formulario.querySelector("button[type=submit]");
   boton.disabled = true;
   try {

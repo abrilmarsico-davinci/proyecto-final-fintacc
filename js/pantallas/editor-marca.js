@@ -24,12 +24,11 @@ const habilitarGuardado = () => {
  * Agrega, quita o mueve un elemento de los destacados y vuelve a dibujar el editor.
  * @param {"categorias"|"productos"|"locales"} tipo Lista a modificar.
  * @param {string} id Id del elemento.
- * @param {"alternar"|"agregar"|"quitar"|"subir"|"bajar"} accion Cambio a aplicar.
+ * @param {"agregar"|"quitar"|"subir"|"bajar"} accion Cambio a aplicar.
  */
 function cambiarDestacado(tipo, id, accion) {
   const lista = editor.destacadas[tipo];
   const i = lista.indexOf(id);
-  if (accion === "alternar") i === -1 ? lista.push(id) : lista.splice(i, 1);
   if (accion === "agregar" && i === -1) lista.push(id);
   if (accion === "quitar" && i > -1) lista.splice(i, 1);
   if (accion === "subir" && i > 0) [lista[i - 1], lista[i]] = [lista[i], lista[i - 1]];
@@ -153,7 +152,7 @@ async function cargarEditorPublico() {
 
 /**
  * Lista de un tipo con los destacados primero, en su orden, y el resto después.
- * @param {Object[]} items Elementos a listar.
+ * @param {Object[]} elementos Elementos a listar.
  * @param {string[]} destacadas Ids destacados en orden.
  * @param {"categorias"|"productos"|"locales"} tipo Tipo de lista.
  * @returns {string} HTML de la lista.
@@ -170,14 +169,16 @@ function listaEditor(elementos, destacadas, tipo) {
       const marcado = posicion > -1;
       const flechas = marcado
         ? `<div class="acciones">
-            <button class="boton-flecha" data-direccion="subir" aria-label="Subir" ${posicion === 0 ? "disabled" : ""}>${icono("arriba")}</button>
-            <button class="boton-flecha" data-direccion="bajar" aria-label="Bajar" ${posicion === destacadas.length - 1 ? "disabled" : ""}>${icono("abajo")}</button>
+            <button type="button" class="boton-flecha" data-accion="mover-destacado" data-direccion="subir" aria-label="Subir ${escapar(elemento.name)}" ${posicion === 0 ? "disabled" : ""}>${icono("arriba")}</button>
+            <button type="button" class="boton-flecha" data-accion="mover-destacado" data-direccion="bajar" aria-label="Bajar ${escapar(elemento.name)}" ${posicion === destacadas.length - 1 ? "disabled" : ""}>${icono("abajo")}</button>
           </div>`
         : "";
       return `
         <div class="editor-elemento ${marcado ? "seleccionado" : ""}" data-tipo="${tipo}" data-id="${escapar(id)}">
-          <input type="checkbox" ${marcado ? "checked" : ""} aria-label="Destacar ${escapar(elemento.name)}">
-          <span class="nombre">${escapar(elemento.name)}</span>
+          <label class="elegir-destacado">
+            <input type="checkbox" ${marcado ? "checked" : ""}>
+            <span class="nombre">${escapar(elemento.name)}</span>
+          </label>
           ${flechas}
         </div>`;
     })
@@ -229,17 +230,22 @@ function dibujarEditor() {
   );
 }
 
-// Clicks en las filas y flechas del editor
-app.addEventListener("click", (e) => {
-  const fila = e.target.closest(".editor-elemento");
-  if (!fila || e.target.matches("input")) return;
-  const flecha = e.target.closest(".boton-flecha");
-  cambiarDestacado(fila.dataset.tipo, fila.dataset.id, flecha ? flecha.dataset.direccion : "alternar");
-});
+/**
+ * Devuelve el foco al control equivalente después de volver a dibujar la lista del editor.
+ * @param {string} tipo Lista del elemento.
+ * @param {string} id Id del elemento.
+ * @param {string} selector Control dentro de la fila (checkbox o flecha).
+ */
+function enfocarEnEditor(tipo, id, selector) {
+  const fila = document.querySelector(`.editor-elemento[data-tipo="${tipo}"][data-id="${CSS.escape(id)}"]`);
+  const control = fila?.querySelector(selector);
+  (control && !control.disabled ? control : fila?.querySelector("input"))?.focus();
+}
 
-// Checkboxes del editor
+// Checkboxes del editor: agregan o quitan un destacado
 app.addEventListener("change", (e) => {
   if (!e.target.matches(".editor-elemento input")) return;
-  const fila = e.target.closest(".editor-elemento");
-  cambiarDestacado(fila.dataset.tipo, fila.dataset.id, e.target.checked ? "agregar" : "quitar");
+  const { tipo, id } = e.target.closest(".editor-elemento").dataset;
+  cambiarDestacado(tipo, id, e.target.checked ? "agregar" : "quitar");
+  enfocarEnEditor(tipo, id, "input");
 });

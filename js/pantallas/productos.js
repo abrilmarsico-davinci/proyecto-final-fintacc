@@ -198,7 +198,7 @@ function pantallaProducto(id) {
     "productos",
     `${volver("#/productos", "Productos")}
     <section class="detalle-portada ${TONO_CATEGORIA[categoria] || "t-menta"}">
-      <div>${sello(p)}<h1>${escapar(p.name)}</h1><p class="suave mb-12">Marca: ${escapar(marca)} · ${escapar(categoria)}${comerciosAparte(p).length ? ` · Se vende en ${escapar(comerciosAparte(p).join(", "))}` : ""}</p><div class="chips"><span class="etiqueta">Libre de gluten</span><span class="etiqueta">Con registro RNPA</span></div></div>
+      <div>${sello()}<h1>${escapar(p.name)}</h1><p class="suave mb-12">Marca: ${escapar(marca)} · ${escapar(categoria)}${comerciosAparte(p).length ? ` · Se vende en ${escapar(comerciosAparte(p).join(", "))}` : ""}</p></div>
       <span class="icono-gigante con-imagen">
         ${urlSegura(p.image_url) ? `<img class="imagen-cubrir" src="${urlSegura(p.image_url)}" alt="${escapar(p.name)}" />` : icono(ICONO_CATEGORIA[categoria] || "frasco")}
       </span>

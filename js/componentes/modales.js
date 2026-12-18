@@ -47,8 +47,10 @@ function abrirModal(html) {
     titulo.id = "titulo-modal";
     fondo.querySelector(".modal").setAttribute("aria-labelledby", "titulo-modal");
   }
+  // El modal se agrega a body, fuera de #app: sus data-accion se derivan a la misma delegación
   fondo.addEventListener("click", (e) => {
     if (e.target === fondo || e.target.closest("[data-cerrar]")) cerrarModal();
+    else if (e.target.closest("[data-accion]")) manejarClick(e);
   });
   fondo.addEventListener("keydown", atraparFoco);
   document.body.appendChild(fondo);
@@ -85,6 +87,20 @@ function restaurarFoco(elemento) {
 }
 
 /**
+ * Muestra un error de validación junto a un campo del modal, lo marca como inválido y lo enfoca.
+ * Los demás campos del formulario dejan de estar marcados.
+ * @param {HTMLElement} campo Campo con el error.
+ * @param {HTMLElement} caja Elemento del mensaje (el que nombra el aria-describedby del campo).
+ * @param {string} mensaje Texto del error.
+ */
+function marcarErrorCampo(campo, caja, mensaje) {
+  campo.form?.querySelectorAll("[aria-invalid]").forEach((c) => c.removeAttribute("aria-invalid"));
+  caja.textContent = mensaje;
+  campo.setAttribute("aria-invalid", "true");
+  campo.focus();
+}
+
+/**
  * Modo cocina: muestra un paso de la receta por vez.
  * @param {ReturnType<typeof normalizarReceta>} receta Receta normalizada.
  */
@@ -97,8 +113,8 @@ function modalPasos(receta) {
       <div class="numero-paso">${i + 1}<span class="suave total-pasos"> / ${total}</span></div>
       <p>${escapar(receta.pasos[i])}</p>
       <div class="fila-botones">
-        <button class="boton boton-secundario" data-paso="-1" ${i === 0 ? "disabled" : ""}>Anterior</button>
-        ${i < total - 1 ? '<button class="boton" data-paso="1">Siguiente</button>' : '<button class="boton" data-cerrar>Terminar</button>'}
+        <button type="button" class="boton boton-secundario" data-paso="-1" ${i === 0 ? "disabled" : ""}>Anterior</button>
+        ${i < total - 1 ? '<button type="button" class="boton" data-paso="1">Siguiente</button>' : '<button type="button" class="boton" data-cerrar>Terminar</button>'}
       </div>
     </div>`);
   fondo.querySelectorAll("[data-paso]").forEach((b) =>
@@ -107,6 +123,22 @@ function modalPasos(receta) {
       modalPasos(receta);
     })
   );
+}
+
+/**
+ * Dibuja un código QR en SVG dentro del contenedor. Si la librería no cargó, deja un mensaje.
+ * @param {HTMLElement} contenedor Elemento donde va el QR.
+ * @param {string} texto Contenido del QR.
+ */
+function dibujarQR(contenedor, texto) {
+  if (!window.qrcode) {
+    contenedor.textContent = "No se pudo generar el QR. Usá el código de abajo.";
+    return;
+  }
+  const qr = qrcode(0, "M");
+  qr.addData(texto);
+  qr.make();
+  contenedor.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
 }
 
 /**
@@ -120,15 +152,8 @@ function modalCodigoCliente() {
     <div class="qr" id="qr-cliente"></div>
     <p class="codigo">${codigo}</p>
     <p class="suave chico centrado">También pueden cargarte los puntos con tu email.</p>
-    <button class="boton boton-ancho mt-20" data-cerrar>Listo</button>`);
-  const contenedor = document.getElementById("qr-cliente");
-  if (window.qrcode) {
-    const qr = qrcode(0, "M");
-    qr.addData(`FINTACC-CLIENTE:${codigo}`);
-    qr.make();
-    contenedor.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
-    contenedor.querySelector("svg").setAttribute("style", "width:200px;height:200px");
-  } else contenedor.textContent = "No se pudo generar el QR. Usá el código de abajo.";
+    <button type="button" class="boton boton-ancho mt-20" data-cerrar>Listo</button>`);
+  dibujarQR(document.getElementById("qr-cliente"), `FINTACC-CLIENTE:${codigo}`);
 }
 
 /**
@@ -192,9 +217,9 @@ function modalCargarPuntos() {
     <video id="camara-qr" class="camara-qr" playsinline hidden></video>
     <button class="boton boton-secundario boton-ancho mb-16" type="button" id="escanear-cliente">Escanear código del cliente</button>
     <form id="formulario-cargar-puntos" novalidate>
-      <div class="campo"><label for="cliente">Código Fintacc o email del cliente</label><input type="text" id="cliente" name="cliente" placeholder="Ej: 1A2B3C4D o cliente@mail.com" required></div>
+      <div class="campo"><label for="cliente">Código Fintacc o email del cliente</label><input type="text" id="cliente" name="cliente" placeholder="Ej: 1A2B3C4D o cliente@mail.com" aria-describedby="error-carga" required></div>
       <div class="campo"><label for="local-puntos">Local</label><select id="local-puntos" name="local">${misLocales.map((l) => `<option value="${escapar(l.id)}">${escapar(l.name)}</option>`).join("")}</select></div>
-      <div class="campo"><label for="monto-puntos">Monto de la compra ($)</label><input id="monto-puntos" name="monto" type="number" min="1000" step="1" inputmode="numeric" placeholder="Ej: 25000" required></div>
+      <div class="campo"><label for="monto-puntos">Monto de la compra ($)</label><input id="monto-puntos" name="monto" type="number" min="1000" step="1" inputmode="numeric" placeholder="Ej: 25000" aria-describedby="vista-previa-puntos error-carga" required></div>
       <div class="campo"><label for="ticket">Número de ticket (opcional)</label><input type="text" id="ticket" name="ticket" placeholder="Ej: A-001-000123"></div>
       <p class="suave chico mb-8" id="vista-previa-puntos">El cliente va a sumar 0 puntos.</p>
       <p class="error" id="error-carga" role="alert"></p>
@@ -215,13 +240,15 @@ function modalCargarPuntos() {
     const datos = Object.fromEntries(new FormData(e.target));
     const error = fondo.querySelector("#error-carga");
     if (!datos.cliente.trim()) {
-      error.textContent = "Ingresá el código o el email del cliente.";
+      marcarErrorCampo(fondo.querySelector("#cliente"), error, "Ingresá el código o el email del cliente.");
       return;
     }
     if (!Number(datos.monto) || Number(datos.monto) < PESOS_POR_PUNTO) {
-      error.textContent = `El monto mínimo es ${pesos(PESOS_POR_PUNTO)}.`;
+      marcarErrorCampo(monto, error, `El monto mínimo es ${pesos(PESOS_POR_PUNTO)}.`);
       return;
     }
+    e.target.querySelectorAll("[aria-invalid]").forEach((c) => c.removeAttribute("aria-invalid"));
+    error.textContent = "";
     const boton = e.target.querySelector("button[type=submit]");
     boton.disabled = true;
     boton.textContent = "Acreditando...";
@@ -253,17 +280,8 @@ function modalCupon(cupon) {
     <p class="suave mt-6">Mostrá este código en la caja del comercio aliado.</p>
     <div class="qr" id="qr"></div>
     <p class="codigo">${cupon.codigo}</p>
-    <button class="boton boton-ancho mt-20" data-cerrar>Listo</button>`);
-  const contenedor = document.getElementById("qr");
-  if (window.qrcode) {
-    const qr = qrcode(0, "M");
-    qr.addData(`CANJE:${cupon.codigo}:${cupon.descuento}`);
-    qr.make();
-    contenedor.innerHTML = qr.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
-    contenedor.querySelector("svg").setAttribute("style", "width:200px;height:200px");
-  } else {
-    contenedor.textContent = "No se pudo generar el QR. Usá el código de abajo.";
-  }
+    <button type="button" class="boton boton-ancho mt-20" data-cerrar>Listo</button>`);
+  dibujarQR(document.getElementById("qr"), `CANJE:${cupon.codigo}:${cupon.descuento}`);
 }
 
 /**
@@ -322,7 +340,7 @@ function modalReview(id) {
     <h2>Escribir una review</h2>
     <form class="mt-14" id="formulario-review" novalidate>
       <div class="campo"><span class="etiqueta-campo">Tu puntuación</span>
-        <div class="selector-estrellas" role="group" aria-label="Puntuación">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-estrella="${n}" aria-label="${n} estrellas" aria-pressed="false">★</button>`).join("")}</div></div>
+        <div class="selector-estrellas" role="group" aria-label="Puntuación">${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-estrella="${n}" aria-label="${n} ${n === 1 ? "estrella" : "estrellas"}" aria-pressed="false">★</button>`).join("")}</div></div>
       <div class="campo"><label for="texto">Tu experiencia</label><textarea id="texto" rows="4" placeholder="¿Cómo te fue? ¿Te sentiste segura/o?" aria-describedby="error-review"></textarea><span class="error" id="error-review" role="alert"></span></div>
       <button class="boton boton-ancho" type="submit">Publicar review</button>
     </form>`);
@@ -337,8 +355,14 @@ function modalReview(id) {
   fondo.querySelector("#formulario-review").addEventListener("submit", async (e) => {
     e.preventDefault();
     const texto = fondo.querySelector("#texto").value.trim();
-    if (!ui.estrellas || texto.length < 10) {
-      fondo.querySelector("#error-review").textContent = "Elegí una puntuación y escribí al menos 10 caracteres.";
+    const errorReview = fondo.querySelector("#error-review");
+    if (!ui.estrellas) {
+      errorReview.textContent = "Elegí una puntuación de 1 a 5 estrellas.";
+      fondo.querySelector("[data-estrella]").focus();
+      return;
+    }
+    if (texto.length < 10) {
+      marcarErrorCampo(fondo.querySelector("#texto"), errorReview, "Escribí al menos 10 caracteres.");
       return;
     }
     try {
@@ -405,8 +429,8 @@ function modalVistaPreviaModulo(modulo) {
       titulo: "Locales sin TACC",
       bajada: "Restaurantes, cafés y dietéticas con protocolo sin TACC y mapa por cercanía.",
       items: locales.slice(0, 3).map((l) => ({
-        titulo: l.name || l.nombre,
-        meta: `${l.type || l.tipo || "Local"} · ${l.address || l.direccion || l.barrio || ""}`,
+        titulo: l.name,
+        meta: `${l.type || "Local"} · ${l.address || ""}`,
         badge: esVerificado(l) ? "Verificado" : "Sin TACC"
       }))
     },
@@ -423,16 +447,16 @@ function modalVistaPreviaModulo(modulo) {
       titulo: "Productos y precios",
       bajada: "Compará productos aptos por categoría y descubrí en qué locales conseguirlos.",
       items: productos.slice(0, 3).map((p) => ({
-        titulo: p.name || p.nombre,
-        meta: `${p.brand || p.marca || "Sin marca"} · ${p.category || p.categoria || "Almacén"}`,
-        badge: pesos(p.price || p.precio || 0)
+        titulo: p.name,
+        meta: `${p.brand || "Sin marca"} · ${p.category || "Almacén"}`,
+        badge: pesos(p.price || 0)
       }))
     },
     comunidad: {
-      titulo: "Reseñas de la comunidad",
+      titulo: "Reviews de la comunidad",
       bajada: "Experiencias reales de otras personas celíacas sobre atención, menú y contaminación cruzada.",
       items: estado.reviews.slice(0, 3).map((review) => ({
-        titulo: `${review.autor} · ${"★".repeat(review.estrellas)}`,
+        titulo: `${review.autor} · ${review.estrellas} de 5 estrellas`,
         meta: review.texto,
         badge: "Comunidad"
       }))
@@ -468,8 +492,8 @@ function modalVistaPreviaModulo(modulo) {
         .join("")}
     </div>
     <div class="fila-botones">
-      <button class="boton crecer" data-accion="ir-registro">Crear cuenta gratis</button>
-      <button class="boton boton-secundario" data-cerrar>Cerrar</button>
+      <button type="button" class="boton crecer" data-accion="ir-registro">Crear cuenta gratis</button>
+      <button type="button" class="boton boton-secundario" data-cerrar>Cerrar</button>
     </div>
   `);
 }

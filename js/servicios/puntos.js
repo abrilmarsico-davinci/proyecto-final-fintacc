@@ -1,7 +1,7 @@
 /* =========================================================
    Servicio de puntos
    Canje de cupones, carga de compras y actividad de la marca.
-   Las operaciones son funciones transaccionales de la base (supabase/puntos.sql).
+   Las operaciones son funciones transaccionales de la base (migraciones de puntos y de beneficios de planes).
    ========================================================= */
 
 /**

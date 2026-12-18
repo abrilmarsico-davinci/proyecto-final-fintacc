@@ -95,17 +95,13 @@ function localesDeProducto(p) {
  */
 function tarjetaReceta(receta) {
   const r = normalizarReceta(receta);
-  const nombre = r.nombre;
-  const momento = r.momento;
-  const minutos = r.minutos;
-  const imagen = r.image_url;
 
   return `<a class="tarjeta" href="#/receta/${escapar(r.id)}">
-    <span class="visual ${TONO_MOMENTO[momento] || "t-menta"}" >
-      ${urlSegura(imagen) ? `<img src="${urlSegura(imagen)}" class="imagen-contener imagen-superpuesta" alt="" />` : icono(ICONO_MOMENTO[momento] || "libro")}
+    <span class="visual ${TONO_MOMENTO[r.momento] || "t-menta"}">
+      ${urlSegura(r.image_url) ? `<img src="${urlSegura(r.image_url)}" class="imagen-contener imagen-superpuesta" alt="" />` : icono(ICONO_MOMENTO[r.momento] || "libro")}
       ${sello()}
     </span>
-    <div class="cuerpo"><h3>${escapar(nombre)}</h3><span class="meta">${escapar(momento)} · ${minutos} min</span></div></a>`;
+    <div class="cuerpo"><h3>${escapar(r.nombre)}</h3><span class="meta">${escapar(r.momento)} · ${r.minutos} min</span></div></a>`;
 }
 
 /**
@@ -134,7 +130,7 @@ function comerciosAparte(p) {
     String(t || "")
       .trim()
       .toLowerCase();
-  const marca = normalizar(p.brand || p.marca);
+  const marca = normalizar(p.brand);
   return comerciosDeProducto(p).filter((n) => normalizar(n) !== marca);
 }
 
@@ -155,14 +151,14 @@ function textoComercios(p) {
  * @returns {string} HTML de la tarjeta.
  */
 function tarjetaProducto(p) {
-  const nombre = p.name || p.nombre;
-  const categoria = p.category || p.categoria || "Almacén";
-  const marca = p.brand || p.marca || "Sin marca";
-  const precio = p.price || p.precio || 0;
+  const nombre = p.name;
+  const categoria = p.category || "Almacén";
+  const marca = p.brand || "Sin marca";
+  const precio = p.price || 0;
   const imagen = p.image_url;
 
   return `<a class="tarjeta" href="#/producto/${escapar(p.id)}">
-    <span class="visual ${TONO_CATEGORIA[categoria] || "t-menta"}" >
+    <span class="visual ${TONO_CATEGORIA[categoria] || "t-menta"}">
       ${urlSegura(imagen) ? `<img src="${urlSegura(imagen)}" class="imagen-contener imagen-superpuesta" alt="" />` : icono(ICONO_CATEGORIA[categoria] || "frasco")}
       ${sello()}
     </span>
@@ -175,9 +171,9 @@ function tarjetaProducto(p) {
  * @returns {string} HTML de la fila.
  */
 function tarjetaLocal(l) {
-  const nombre = l.name || l.nombre;
-  const tipo = l.type || l.tipo || "Local";
-  const direccion = l.address || l.direccion || "";
+  const nombre = l.name;
+  const tipo = l.type || "Local";
+  const direccion = l.address || "";
 
   return `<a class="fila" href="#/local/${escapar(l.id)}">
     <span class="icono icono-recortado ${tonoLocal(l)}" aria-hidden="true">${visualLocal(l)}</span>

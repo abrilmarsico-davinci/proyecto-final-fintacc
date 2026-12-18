@@ -19,7 +19,7 @@ function seccionReviews(id) {
     ${
       esUsuario
         ? `
-      <button class="boton boton-secundario boton-ancho mt-14" data-accion="abrir-review" data-id="${escapar(id)}">Escribir una review</button>
+      <button type="button" class="boton boton-secundario boton-ancho mt-14" data-accion="abrir-review" data-id="${escapar(id)}">Escribir una review</button>
     `
         : ""
     }

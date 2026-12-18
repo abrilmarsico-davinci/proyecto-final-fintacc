@@ -18,9 +18,9 @@ function pantallaBienvenida() {
 
   const nombreObjetivo = (id) => {
     const l = locales.find((x) => String(x.id) === String(id));
-    if (l) return l.name || l.nombre;
+    if (l) return l.name;
     const p = productos.find((x) => String(x.id) === String(id));
-    return p ? p.name || p.nombre : "Comunidad";
+    return p ? p.name : "Comunidad";
   };
 
   return `${barraPublica()}
@@ -30,15 +30,16 @@ function pantallaBienvenida() {
         <div>
           <h1 class="titular">Comé seguro,<br><span class="linea-2">sin vueltas.</span></h1>
           <p class="bajada">Recetas, productos y locales sin TACC en una sola plataforma pensada para personas celíacas.</p>
-          <div class="fila-botones"><button class="boton boton-blanco" data-accion="ir-registro">Crear cuenta gratis</button><button class="boton boton-tinta" data-accion="ir-ingreso">Ingresar</button></div>
+          <div class="fila-botones"><button type="button" class="boton boton-blanco" data-accion="ir-registro">Crear cuenta gratis</button><button type="button" class="boton boton-tinta" data-accion="ir-ingreso">Ingresar</button></div>
           <div class="portada-datos">
             <div class="portada-dato"><strong>+${locales.length}</strong><span>Locales en mapa</span></div>
             <div class="portada-dato"><strong>+${productos.length}</strong><span>Productos sin TACC</span></div>
             <div class="portada-dato"><strong>+${recetas.length}</strong><span>Recetas paso a paso</span></div>
           </div>
         </div>
+        <h2 class="visualmente-oculto">Destacados</h2>
         <div class="portada-tarjetas">
-          ${localDestacado ? `<div class="fila"><span class="icono t-menta">${icono("cubiertos")}</span><div class="cuerpo"><h3>${escapar(localDestacado.name || localDestacado.nombre)}</h3><span class="meta">${escapar(localDestacado.type || localDestacado.tipo || "Restaurante")} · ${escapar(localDestacado.barrio || localDestacado.address || localDestacado.direccion || "")}</span><span class="sello">100% sin TACC</span></div></div>` : ""}
+          ${localDestacado ? `<div class="fila"><span class="icono t-menta">${icono("cubiertos")}</span><div class="cuerpo"><h3>${escapar(localDestacado.name)}</h3><span class="meta">${escapar(localDestacado.type || "Restaurante")} · ${escapar(localDestacado.neighborhood || localDestacado.address || "")}</span><span class="sello">100% sin TACC</span></div></div>` : ""}
           ${recetaDestacada ? `<div class="fila"><span class="icono t-menta">${icono("cuenco")}</span><div class="cuerpo"><h3>${escapar(recetaDestacada.nombre)}</h3><span class="meta">${escapar(recetaDestacada.momento)} · ${recetaDestacada.minutos} min</span><span class="sello">Sin TACC</span></div></div>` : ""}
           <div class="fila"><span class="icono t-naranja">${icono("ticket")}</span><div class="cuerpo"><h3>+${BONO_BIENVENIDA} puntos</h3><span class="meta">Bono de bienvenida al registrarte</span></div></div>
         </div>
@@ -78,7 +79,7 @@ function pantallaBienvenida() {
     ${
       reviews.length
         ? `<section class="franja sin-padding-arriba"><div class="contenedor">
-      <div class="encabezado-franja"><h2>Lo que dice la comunidad</h2><p class="intro">Reseñas de personas celíacas sobre atención, seguridad en cocina y productos.</p></div>
+      <div class="encabezado-franja"><h2>Lo que dice la comunidad</h2><p class="intro">Reviews de personas celíacas sobre atención, seguridad en cocina y productos.</p></div>
       <div class="grilla-citas">
         ${reviews
           .map(
@@ -101,7 +102,7 @@ function pantallaBienvenida() {
       <div class="comercios">
         <div><h2>¿Tenés un comercio apto?</h2><p>Sumate a la red de comercios aliados y llegá a clientes que buscan exactamente lo que ofrecés, sin hardware extra.</p></div>
         <div><ul><li>Sello de local verificado</li><li>Visibilidad en el mapa de la plataforma</li><li>Clientes fieles con el sistema de puntos QR</li></ul>
-        <button class="boton boton-naranja" data-accion="aviso-comercios">Quiero ser aliado</button></div>
+        <button type="button" class="boton boton-naranja" data-accion="aviso-comercios">Quiero ser aliado</button></div>
       </div>
     </div></section>
   </main>${pie()}`;
