@@ -118,7 +118,7 @@ function estructuraPagina(actual, contenido) {
  * @returns {string} HTML del enlace.
  */
 function volver(href, texto = "Volver") {
-  return `<a class="volver" href="${href}">← ${texto}</a>`;
+  return `<a class="volver" href="${href}"><span aria-hidden="true">←</span> ${texto}</a>`;
 }
 
 /**
@@ -138,12 +138,12 @@ function barraPublica() {
     <a class="enlace-logo" href="#/" data-accion="ir-bienvenida" aria-label="${MARCA.nombre}, ir al inicio"><img class="imagotipo" src="${MARCA.logo}" alt="Fintacc"></a>
     <nav class="menu ${ui.menuAbierto ? "abierto" : ""}" id="menu" aria-label="Secciones">
       <a href="#como-funciona" data-ancla>Cómo funciona</a><a href="#modulos" data-ancla>Qué encontrás</a><a href="#comercios" data-ancla>Para comercios</a>
-      <a class="solo-movil" href="#" data-accion="ir-ingreso">Ingresar</a><a class="solo-movil" href="#" data-accion="ir-registro">Crear cuenta</a>
+      <button type="button" class="solo-movil" data-accion="ir-ingreso">Ingresar</button><button type="button" class="solo-movil" data-accion="ir-registro">Crear cuenta</button>
     </nav>
     <div class="acciones-usuario">
-      <button class="boton boton-secundario boton-chico" data-accion="ir-ingreso">Ingresar</button>
-      <button class="boton boton-tinta boton-chico" data-accion="ir-registro">Crear cuenta</button>
-      <button class="boton-menu" data-accion="menu" aria-expanded="${!!ui.menuAbierto}" aria-controls="menu" aria-label="Abrir menú">${iconoMenu()}</button>
+      <button type="button" class="boton boton-secundario boton-chico" data-accion="ir-ingreso">Ingresar</button>
+      <button type="button" class="boton boton-tinta boton-chico" data-accion="ir-registro">Crear cuenta</button>
+      <button type="button" class="boton-menu" data-accion="menu" aria-expanded="${!!ui.menuAbierto}" aria-controls="menu" aria-label="Menú">${iconoMenu()}</button>
     </div>
   </div></header>`;
 }
@@ -159,6 +159,6 @@ function barraPublica() {
 function barraFiltros(placeholder, opciones, actual, accion) {
   return `<div class="barra-filtros">
     <input class="buscador" type="search" placeholder="${placeholder}" aria-label="${placeholder}" data-busqueda value="${escapar(ui.busqueda)}">
-    <div class="chips" role="group" aria-label="Filtros">${opciones.map((o) => `<button class="chip" data-accion="${accion}" data-valor="${o}" aria-pressed="${actual === o}">${o}</button>`).join("")}</div>
+    <div class="chips" role="group" aria-label="Filtros">${opciones.map((o) => `<button type="button" class="chip" data-accion="${accion}" data-valor="${escapar(o)}" aria-pressed="${actual === o}">${escapar(o)}</button>`).join("")}</div>
   </div>`;
 }

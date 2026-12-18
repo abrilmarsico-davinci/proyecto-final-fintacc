@@ -97,15 +97,15 @@ function pantallaLocales() {
     <div class="cabecera-pagina"><h1>Locales</h1><div class="fila-botones centrar-items">
       <span class="contador">${lista.length} ${lista.length === 1 ? "local" : "locales"}</span>
       <div class="selector-vista solo-movil" role="group" aria-label="Cambiar vista">
-        <button data-accion="vista-locales" data-valor="lista" aria-pressed="${vista === "lista"}">Lista</button>
-        <button data-accion="vista-locales" data-valor="mapa" aria-pressed="${vista === "mapa"}">Mapa</button>
+        <button type="button" data-accion="vista-locales" data-valor="lista" aria-pressed="${vista === "lista"}">Lista</button>
+        <button type="button" data-accion="vista-locales" data-valor="mapa" aria-pressed="${vista === "mapa"}">Mapa</button>
       </div></div></div>
     ${barraFiltros("Buscar por nombre, barrio o tipo", radios, ui.ubicacion ? ui.radioLocales : "", "filtro-cercania")}
     <div class="aviso-ubicacion">
       ${
         ui.ubicacion
-          ? `<span>Ordenados por cercanía a tu ubicación.</span><button class="boton boton-chico boton-secundario" data-accion="quitar-ubicacion">Quitar ubicación</button>`
-          : `<span>Activá tu ubicación para ver los locales más cercanos.</span><button class="boton boton-chico" data-accion="usar-ubicacion">Usar mi ubicación</button>`
+          ? `<span>Ordenados por cercanía a tu ubicación.</span><button type="button" class="boton boton-chico boton-secundario" data-accion="quitar-ubicacion">Quitar ubicación</button>`
+          : `<span>Activá tu ubicación para ver los locales más cercanos.</span><button type="button" class="boton boton-chico" data-accion="usar-ubicacion">Usar mi ubicación</button>`
       }
     </div>
     <div class="locales-vista">
@@ -116,22 +116,21 @@ function pantallaLocales() {
             ? `
           <div class="ver-mas-locales">
             <p class="suave chico">Mostrando ${visibles.length} de ${lista.length} locales</p>
-            <button class="boton boton-secundario" data-accion="ver-mas-locales">Ver más locales</button>
+            <button type="button" class="boton boton-secundario" data-accion="ver-mas-locales">Ver más locales</button>
           </div>`
             : ""
         }
       </div>
-      <div class="${vista === "lista" ? "solo-escritorio" : ""}">${mapa(lista)}</div>
+      <div class="${vista === "lista" ? "solo-escritorio" : ""}">${mapa()}</div>
     </div>`
   );
 }
 
 /**
  * Contenedor del mapa de Leaflet. Los marcadores se agregan en iniciarMapa().
- * @param {Object[]} lista Locales que se van a mostrar en el mapa.
  * @returns {string} HTML del mapa.
  */
-function mapa(lista) {
+function mapa() {
   return `<div id="mapa-leaflet" class="mapa mapa-leaflet" role="application" aria-label="Mapa de locales sin TACC"></div>
   <p class="suave chico mt-8">Mapa de OpenStreetMap. La ubicación se solicita solo cuando tocás "Usar mi ubicación".</p>`;
 }
@@ -163,8 +162,10 @@ function iniciarMapa() {
   });
 
   if (ui.ubicacion) {
-    const petroleo = getComputedStyle(document.documentElement).getPropertyValue("--petroleo").trim();
-    L.circleMarker(ui.ubicacion, { radius: 9, color: "#fff", weight: 3, fillColor: petroleo, fillOpacity: 1 })
+    const estilos = getComputedStyle(document.documentElement);
+    const petroleo = estilos.getPropertyValue("--petroleo").trim();
+    const blanco = estilos.getPropertyValue("--blanco").trim();
+    L.circleMarker(ui.ubicacion, { radius: 9, color: blanco, weight: 3, fillColor: petroleo, fillOpacity: 1 })
       .addTo(mapaLocales)
       .bindPopup("Tu ubicación");
     const radio = RADIOS_LOCALES[ui.radioLocales];
@@ -206,7 +207,7 @@ function pantallaLocal(id) {
       : !!l.merchant_user_id && x.merchant_user_id === l.merchant_user_id;
   const otrosLocales = idMarca ? (db.locales || []).filter((x) => mismaMarca(x) && x.id !== l.id) : [];
   const botonMarca = idMarca
-    ? `<button class="boton boton-secundario boton-ancho mt-16" data-accion="ver-perfil-marca" data-id="${escapar(idMarca)}">Ver perfil de la marca</button>`
+    ? `<button type="button" class="boton boton-secundario boton-ancho mt-16" data-accion="ver-perfil-marca" data-id="${escapar(idMarca)}">Ver perfil de la marca</button>`
     : "";
   // Dirección, tipo, barrio y horario (se muestran arriba en celular y al costado en escritorio)
   const datosLocal = `
@@ -227,7 +228,7 @@ function pantallaLocal(id) {
     `${volver("#/locales", "Locales")}
     <section class="detalle-portada ${tonoLocal(l)}">
       <div>${selloVerificacion(l)}
-        <h1>${escapar(l.name)}</h1><p class="suave">${escapar(l.type || "Local")} · ${escapar(l.address || "")} · ${estrellas(promedio(l.id, 5))}</p></div>
+        <h1>${escapar(l.name)}</h1><p class="suave">${escapar(l.type || "Local")} · ${escapar(l.address || "")} · ${estrellas(promedio(l.id, l.rating))}</p></div>
       <span class="icono-gigante con-imagen">
         ${visualLocal(l)}
       </span>
@@ -272,7 +273,7 @@ function pantallaLocal(id) {
                 .join("")}</ul></div>`
             : ""
         }
-        ${l.merchant_user_id && !esGestorPuntos() ? `<button class="boton boton-naranja boton-ancho" data-accion="mostrar-codigo">Sumar puntos en este local</button>` : ""}
+        ${l.merchant_user_id && !esGestorPuntos() ? `<button type="button" class="boton boton-naranja boton-ancho" data-accion="mostrar-codigo">Sumar puntos en este local</button>` : ""}
       </aside>
     </div>`
   );

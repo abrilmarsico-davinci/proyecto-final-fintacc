@@ -4,7 +4,7 @@
 begin;
 
 -- Cada cuenta puede cambiar su propio nombre. La política de update por dueño
--- ya existe en marcas-y-contenido.sql; acá solo se habilita la columna.
+-- ya existe en la migración de marcas y fotos; acá solo se habilita la columna.
 grant update (name) on public.profiles to authenticated;
 
 -- Reviews en tiempo real: las inserciones se publican por Supabase Realtime.

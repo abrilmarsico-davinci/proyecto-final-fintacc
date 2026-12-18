@@ -1,5 +1,9 @@
-// Pegá aquí la URL del proyecto y su publishable key (o la clave legacy anon).
-// Nunca coloques aquí una service_role/secret key.
+/* =========================================================
+   Conexión con Supabase
+   URL del proyecto y publishable key (o la clave legacy anon).
+   Nunca va acá una service_role ni una secret key.
+   ========================================================= */
+
 const FINTACC_SUPABASE_URL = "https://wigyzyerxbpynjqiboct.supabase.co";
 const FINTACC_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BBSU6Wu5kq93wRDwZRLgOQ_ALoWSGTr";
 

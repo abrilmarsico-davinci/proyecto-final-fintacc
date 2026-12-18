@@ -31,18 +31,18 @@ function pantallaPuntos() {
           <p class="chico tenue">En la caja</p>
           <h2 class="my-12">Cargá puntos por una compra</h2>
           <p class="chico mb-20 atenuado-suave">Escaneá el código del cliente (o escribí su email), elegí el local y el monto. Se acredita 1 punto cada ${pesos(PESOS_POR_PUNTO)}.</p>
-          <button class="boton boton-naranja" data-accion="cargar-puntos">Cargar puntos</button>
+          <button type="button" class="boton boton-naranja" data-accion="cargar-puntos">Cargar puntos</button>
         </div>
         <div>
           <p class="chico tenue">Canjes</p>
           <h2 class="my-12">Validá un cupón</h2>
           <p class="chico mb-20 atenuado-suave">Escaneá el QR del cupón que muestra el cliente y aplicá el descuento. El cupón queda como usado.</p>
-          <button class="boton boton-blanco" data-accion="escanear-canje">Validar cupón</button>
+          <button type="button" class="boton boton-blanco" data-accion="escanear-canje">Validar cupón</button>
         </div>
       </section>
       ${tieneBeneficio("stats") ? '<section class="seccion"><h2 class="mb-16">Este mes</h2><div class="datos" id="estadisticas-puntos"></div></section>' : ""}
       <div class="seccion">
-        <div class="cabecera-pagina mb-16"><h2>Actividad</h2><button class="boton boton-chico boton-secundario" data-accion="actualizar-actividad">Actualizar</button></div>
+        <div class="cabecera-pagina mb-16"><h2>Actividad</h2><button type="button" class="boton boton-chico boton-secundario" data-accion="actualizar-actividad">Actualizar</button></div>
         <div class="caja" id="actividad-puntos"><p class="suave">Cargando…</p></div>
       </div>`
     );
@@ -60,7 +60,7 @@ function pantallaPuntos() {
       <div>
         <ol class="niveles" aria-label="Niveles">${NIVELES.map((n) => `<li class="nivel ${estado.puntosGanados >= n.desde ? "logrado" : ""} ${n.nombre === actual ? "actual" : ""}">${n.nombre}<small>desde ${n.desde} pts</small></li>`).join("")}</ol>
         <p class="chico mt-24 atenuado-suave">Mostrá tu código en la caja de un comercio adherido: la marca carga tu compra y sumás 1 punto cada ${pesos(PESOS_POR_PUNTO)}. Los puntos no vencen.</p>
-        <button class="boton boton-naranja mt-16" data-accion="mostrar-codigo">Mostrar mi código · ${codigoCliente(estado.usuario.id)}</button>
+        <button type="button" class="boton boton-naranja mt-16" data-accion="mostrar-codigo">Mostrar mi código · ${codigoCliente(estado.usuario.id)}</button>
       </div>
     </section>
     <div class="dos-columnas seccion">
@@ -69,9 +69,9 @@ function pantallaPuntos() {
           (
             c
           ) => `<div class="canje"><span class="monto">${pesos(c.descuento)}<small>de descuento</small></span><div class="cuerpo"><h3>${c.puntos} puntos</h3><span class="suave chico">En cualquier comercio adherido</span></div>
-          <button class="boton boton-chico" data-accion="canjear" data-id="${c.id}" ${estado.puntos < c.puntos ? "disabled" : ""}>Canjear</button></div>`
+          <button type="button" class="boton boton-chico" data-accion="canjear" data-id="${c.id}" ${estado.puntos < c.puntos ? "disabled" : ""}>Canjear</button></div>`
         ).join("")}
-        ${activos.length ? `<h2 class="titulo-cupones">Tus cupones</h2>${activos.map((c) => `<button class="canje" data-accion="ver-cupon" data-codigo="${escapar(c.codigo)}"><span class="monto">${pesos(c.descuento)}</span><span class="cuerpo"><strong class="titulo-canje">Código ${escapar(c.codigo)}</strong><span class="suave chico">Tocá para ver el QR</span></span></button>`).join("")}` : ""}
+        ${activos.length ? `<h2 class="titulo-cupones">Tus cupones</h2>${activos.map((c) => `<button type="button" class="canje" data-accion="ver-cupon" data-codigo="${escapar(c.codigo)}"><span class="monto">${pesos(c.descuento)}</span><span class="cuerpo"><strong class="titulo-canje">Código ${escapar(c.codigo)}</strong><span class="suave chico">Tocá para ver el QR</span></span></button>`).join("")}` : ""}
         ${usados.length ? `<h2 class="titulo-cupones">Cupones usados</h2>${usados.map((c) => `<div class="canje usado"><span class="monto">${pesos(c.descuento)}</span><div class="cuerpo"><h3>Código ${escapar(c.codigo)}</h3><span class="suave chico">Ya utilizado</span></div></div>`).join("")}` : ""}
       </div></section>
       <section><h2 class="mb-16">Historial</h2><div class="caja historial">
@@ -133,6 +133,9 @@ function mostrarEstadisticas(filas) {
     ["Descuentos aplicados", pesos(sumar(canjes, "monto"))]
   ];
   contenedor.innerHTML = datos
-    .map(([texto, valor]) => `<div class="caja"><p class="chico suave">${texto}</p><p class="numero-mediano">${valor}</p></div>`)
+    .map(
+      ([texto, valor]) =>
+        `<div class="caja"><p class="chico suave">${texto}</p><p class="numero-mediano">${valor}</p></div>`
+    )
     .join("");
 }

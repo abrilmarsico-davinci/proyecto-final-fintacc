@@ -84,4 +84,4 @@ const ICONO_LOCAL = { Panadería: "pan", Café: "taza", Dietética: "bolsa", Res
  * @param {Object} l Local.
  * @returns {string} SVG del ícono.
  */
-const iconoLocal = (l) => icono(ICONO_LOCAL[l.type || l.tipo] || "cubiertos");
+const iconoLocal = (l) => icono(ICONO_LOCAL[l.type] || "cubiertos");

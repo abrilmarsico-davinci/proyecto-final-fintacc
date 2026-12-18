@@ -3,8 +3,40 @@
    Alta, edición y baja de productos, locales, categorías y recetas.
    ========================================================= */
 
-/** Nombre en singular de cada sección del backoffice. */
-const NOMBRES_SINGULARES = { productos: "producto", locales: "local", categorias: "categoría", recetas: "receta" };
+/**
+ * Textos de cada sección del backoffice, con el género y las tildes de cada palabra.
+ * @type {Object<string, { plural: string, singular: string, nuevo: string, este: string, vacio: string }>}
+ */
+const TEXTOS_BACKOFFICE = {
+  productos: {
+    plural: "productos",
+    singular: "producto",
+    nuevo: "Nuevo producto",
+    este: "este producto",
+    vacio: "No hay productos cargados todavía."
+  },
+  locales: {
+    plural: "locales",
+    singular: "local",
+    nuevo: "Nuevo local",
+    este: "este local",
+    vacio: "No hay locales cargados todavía."
+  },
+  categorias: {
+    plural: "categorías",
+    singular: "categoría",
+    nuevo: "Nueva categoría",
+    este: "esta categoría",
+    vacio: "No hay categorías cargadas todavía."
+  },
+  recetas: {
+    plural: "recetas",
+    singular: "receta",
+    nuevo: "Nueva receta",
+    este: "esta receta",
+    vacio: "No hay recetas cargadas todavía."
+  }
+};
 
 /**
  * Backoffice para administración y marcas, con pestañas por tipo de registro.
@@ -24,23 +56,23 @@ function pantallaBackoffice() {
       ${
         rol === ROLES.administracion
           ? '<span class="etiqueta etiqueta-marron">Administración</span>'
-          : '<button class="etiqueta etiqueta-marron" data-accion="ir-perfil-publico">Ver mi perfil público</button>'
+          : '<button type="button" class="etiqueta etiqueta-marron" data-accion="ir-perfil-publico">Ver mi perfil público</button>'
       }
     </div>
 
     <div class="selector-vista selector-pestanas selector-pestanas-ancho" role="group" aria-label="Secciones del backoffice">
-      <button data-accion="backoffice-pestana" data-valor="productos" aria-pressed="${pestana === "productos"}">Productos</button>
-      <button data-accion="backoffice-pestana" data-valor="locales" aria-pressed="${pestana === "locales"}">Locales</button>
-      <button data-accion="backoffice-pestana" data-valor="categorias" aria-pressed="${pestana === "categorias"}">Categorías</button>
-      ${rol === ROLES.administracion ? `<button data-accion="backoffice-pestana" data-valor="recetas" aria-pressed="${pestana === "recetas"}">Recetas</button>` : ""}
+      <button type="button" data-accion="backoffice-pestana" data-valor="productos" aria-pressed="${pestana === "productos"}">Productos</button>
+      <button type="button" data-accion="backoffice-pestana" data-valor="locales" aria-pressed="${pestana === "locales"}">Locales</button>
+      <button type="button" data-accion="backoffice-pestana" data-valor="categorias" aria-pressed="${pestana === "categorias"}">Categorías</button>
+      ${rol === ROLES.administracion ? `<button type="button" data-accion="backoffice-pestana" data-valor="recetas" aria-pressed="${pestana === "recetas"}">Recetas</button>` : ""}
     </div>
 
     ${rol === ROLES.marca ? avisoPlanBackoffice() : ""}
 
     <section class="caja caja-backoffice">
       <div class="cabecera-backoffice">
-        <h2 class="capitalizar">Gestión de ${pestana}</h2>
-        <button class="boton boton-chico" data-accion="backoffice-nuevo" data-tipo="${pestana}">+ Nuevo ${NOMBRES_SINGULARES[pestana]}</button>
+        <h2>Gestión de ${TEXTOS_BACKOFFICE[pestana].plural}</h2>
+        <button type="button" class="boton boton-chico" data-accion="backoffice-nuevo" data-tipo="${pestana}">+ ${TEXTOS_BACKOFFICE[pestana].nuevo}</button>
       </div>
       <div id="backoffice-registros" class="lista">
         <p class="suave">Cargando datos...</p>
@@ -67,8 +99,8 @@ function avisoPlanBackoffice() {
 
 /**
  * Carga los registros de la pestaña activa en #backoffice-registros.
- * @param {keyof TABLAS_DB} tab Pestaña activa.
- * @param {string} role Rol de la cuenta.
+ * @param {keyof TABLAS_DB} pestana Pestaña activa.
+ * @param {string} rol Rol de la cuenta.
  * @returns {Promise<void>}
  */
 async function cargarTablaBackoffice(pestana, rol) {
@@ -79,19 +111,19 @@ async function cargarTablaBackoffice(pestana, rol) {
     const registros = await listarRegistros(pestana, rol);
 
     if (!registros.length) {
-      contenedor.innerHTML = `<p class="suave">No hay ${pestana} cargados todavía.</p>`;
+      contenedor.innerHTML = `<p class="suave">${TEXTOS_BACKOFFICE[pestana].vacio}</p>`;
       return;
     }
 
     contenedor.innerHTML = registros
       .map((registro) => {
-        const titulo = registro.name || registro.nombre || registro.title;
+        const titulo = registro.name;
         let subtitulo = "";
 
         if (pestana === "productos")
-          subtitulo = `${pesos(registro.price || registro.precio || 0)} · ${registro.category || registro.categoria || "Sin categoría"}`;
+          subtitulo = `${pesos(Number(registro.price) || 0)} · ${registro.category || "Sin categoría"}`;
         if (pestana === "locales")
-          subtitulo = `${registro.address || registro.direccion || ""} · ${registro.status || "active"}`;
+          subtitulo = `${registro.address || ""} · ${registro.status === "inactive" ? "Inactivo" : "Activo"}`;
         if (pestana === "recetas") {
           const r = normalizarReceta(registro);
           subtitulo = `${r.momento} · ${r.minutos} min · ${r.idsProductos.length} producto(s)`;
@@ -104,8 +136,8 @@ async function cargarTablaBackoffice(pestana, rol) {
             <span class="suave chico">${escapar(subtitulo)}</span>
           </span>
           <div class="acciones-fila">
-            <button class="boton boton-chico boton-editar" data-accion="backoffice-editar" data-tipo="${pestana}" data-id="${escapar(registro.id)}" aria-label="Editar ${escapar(titulo)}">${icono("lapiz")}</button>
-            <button class="boton boton-chico boton-eliminar" data-accion="backoffice-borrar" data-tipo="${pestana}" data-id="${escapar(registro.id)}" aria-label="Eliminar ${escapar(titulo)}">${icono("basura")}</button>
+            <button type="button" class="boton boton-chico boton-editar" data-accion="backoffice-editar" data-tipo="${pestana}" data-id="${escapar(registro.id)}" aria-label="Editar ${escapar(titulo)}">${icono("lapiz")}</button>
+            <button type="button" class="boton boton-chico boton-eliminar" data-accion="backoffice-borrar" data-tipo="${pestana}" data-id="${escapar(registro.id)}" aria-label="Eliminar ${escapar(titulo)}">${icono("basura")}</button>
           </div>
         </div>
       `;
@@ -124,13 +156,22 @@ async function cargarTablaBackoffice(pestana, rol) {
  */
 async function modalFormularioBackoffice(tipo, id = null) {
   const esEdicion = !!id;
-  const registro = (esEdicion && (await obtenerRegistro(tipo, id))) || {};
+  let registro = {};
+  let categoriasExistentes = [];
+  let productosDisponibles = [];
+  try {
+    if (esEdicion) registro = (await obtenerRegistro(tipo, id)) || {};
+    if (tipo === "productos") categoriasExistentes = await obtenerNombresCategorias();
+    if (tipo === "recetas") productosDisponibles = await obtenerProductosParaReceta();
+  } catch (error) {
+    avisar(error.message, "error");
+    return;
+  }
 
   let camposHTML = "";
   let productosReceta = [];
 
   if (tipo === "productos") {
-    const categoriasExistentes = await obtenerNombresCategorias().catch(() => []);
     const categoriasSeleccionadas = (registro.category || "").split(",").map((s) => s.trim());
 
     camposHTML = `
@@ -159,9 +200,9 @@ async function modalFormularioBackoffice(tipo, id = null) {
         <span class="etiqueta-campo">Fotos del producto (múltiples)</span>
         <label class="zona-archivo" for="campo-imagenes">
           <span class="texto-acento chico">Hacé clic para subir fotos</span>
-          <span class="ayuda-archivo">Formatos JPG o PNG (podés elegir varias). La primera es la principal.</span>
+          <span class="ayuda-archivo">Formatos JPG, PNG o WebP (podés elegir varias). La primera es la principal.</span>
         </label>
-        <input type="file" id="campo-imagenes" class="visualmente-oculto" accept="image/*" multiple>
+        <input type="file" id="campo-imagenes" class="visualmente-oculto" accept="image/jpeg,image/png,image/webp" multiple>
         <div class="fila-chips" id="vista-previa-imagenes">
           ${(comoArray(registro.images).length ? comoArray(registro.images) : registro.image_url ? [registro.image_url] : []).map((img) => `<img class="miniatura" src="${urlSegura(img)}" alt="">`).join("")}
         </div>
@@ -171,7 +212,7 @@ async function modalFormularioBackoffice(tipo, id = null) {
         <label for="backoffice-precio">Precio</label>
         <div class="campo-precio">
           <span aria-hidden="true">$</span>
-          <input id="backoffice-precio" name="precio" type="text" value="${registro.price || ""}" inputmode="decimal" placeholder="Ej: 1.500,50" required>
+          <input id="backoffice-precio" name="precio" type="text" value="${registro.price ? Number(registro.price).toLocaleString("es-AR") : ""}" inputmode="decimal" placeholder="Ej: 1.500,50" required>
         </div>
       </div>
     `;
@@ -201,9 +242,9 @@ async function modalFormularioBackoffice(tipo, id = null) {
         <span class="etiqueta-campo">Fotos del local (múltiples)</span>
         <label class="zona-archivo" for="campo-imagenes">
           <span class="texto-acento chico">Hacé clic para subir fotos</span>
-          <span class="ayuda-archivo">Formatos JPG o PNG (podés elegir varias)</span>
+          <span class="ayuda-archivo">Formatos JPG, PNG o WebP (podés elegir varias)</span>
         </label>
-        <input type="file" id="campo-imagenes" class="visualmente-oculto" accept="image/*" multiple>
+        <input type="file" id="campo-imagenes" class="visualmente-oculto" accept="image/jpeg,image/png,image/webp" multiple>
         <div class="fila-chips" id="vista-previa-imagenes">
           ${comoArray(registro.images)
             .map((img) => `<img class="miniatura" src="${urlSegura(img)}" alt="">`)
@@ -215,7 +256,6 @@ async function modalFormularioBackoffice(tipo, id = null) {
     camposHTML = `<div class="campo"><label for="backoffice-nombre">Nombre de la categoría</label><input type="text" id="backoffice-nombre" name="nombre" value="${escapar(registro.name || "")}" required></div>`;
   } else if (tipo === "recetas") {
     const r = normalizarReceta(registro);
-    const productosDisponibles = await obtenerProductosParaReceta().catch(() => []);
     const momentos = ["Desayuno", "Almuerzo", "Merienda", "Cena"];
     camposHTML = `
       <div class="campo"><label for="backoffice-nombre">Título de la receta</label><input type="text" id="backoffice-nombre" name="nombre" value="${escapar(r.nombre)}" required></div>
@@ -246,9 +286,9 @@ async function modalFormularioBackoffice(tipo, id = null) {
         <span class="etiqueta-campo">Fotos de la receta (múltiples)</span>
         <label class="zona-archivo" for="campo-imagenes">
           <span class="texto-acento chico">Hacé clic para subir fotos</span>
-          <span class="ayuda-archivo">Formatos JPG o PNG (podés elegir varias). La primera es la principal.</span>
+          <span class="ayuda-archivo">Formatos JPG, PNG o WebP (podés elegir varias). La primera es la principal.</span>
         </label>
-        <input type="file" id="campo-imagenes" class="visualmente-oculto" accept="image/*" multiple>
+        <input type="file" id="campo-imagenes" class="visualmente-oculto" accept="image/jpeg,image/png,image/webp" multiple>
         <div class="fila-chips" id="vista-previa-imagenes">
           ${(comoArray(registro.images).length ? comoArray(registro.images) : registro.image_url ? [registro.image_url] : []).map((img) => `<img class="miniatura" src="${urlSegura(img)}" alt="">`).join("")}
         </div>
@@ -258,7 +298,7 @@ async function modalFormularioBackoffice(tipo, id = null) {
   }
 
   const fondo = abrirModal(`
-    <h2>${esEdicion ? "Editar" : "Nuevo"} ${NOMBRES_SINGULARES[tipo]}</h2>
+    <h2>${esEdicion ? `Editar ${TEXTOS_BACKOFFICE[tipo].singular}` : TEXTOS_BACKOFFICE[tipo].nuevo}</h2>
     <form class="mt-16" id="formulario-backoffice">
       ${camposHTML}
       <button class="boton boton-ancho mt-20" type="submit">Guardar</button>
@@ -436,9 +476,9 @@ async function modalFormularioBackoffice(tipo, id = null) {
       }
     }
 
-    // Solo se envían los campos con valor
+    // Un campo vacío se guarda como null, así se puede borrar un dato opcional como el link del menú
     const datosAGuardar = Object.fromEntries(
-      Object.entries(valores).filter(([, valor]) => valor != null && valor !== "")
+      Object.entries(valores).map(([campo, valor]) => [campo, valor === "" ? null : valor])
     );
 
     try {
@@ -462,11 +502,11 @@ function modalConfirmarBorrar(tipo, id) {
   const fondo = abrirModal(`
     <h2>Confirmar eliminación</h2>
     <p class="suave texto-confirmacion">
-      ¿Estás seguro que querés eliminar este ${NOMBRES_SINGULARES[tipo]}? Esta acción no se puede deshacer.
+      ¿Querés eliminar ${TEXTOS_BACKOFFICE[tipo].este}? Esta acción no se puede deshacer.
     </p>
     <div class="fila-botones">
-      <button class="boton boton-secundario crecer" data-cerrar>Cancelar</button>
-      <button class="boton boton-peligro crecer" id="boton-confirmar-eliminar">Eliminar</button>
+      <button type="button" class="boton boton-secundario crecer" data-cerrar>Cancelar</button>
+      <button type="button" class="boton boton-peligro crecer" id="boton-confirmar-eliminar">Eliminar</button>
     </div>
   `);
 

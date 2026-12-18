@@ -9,18 +9,20 @@
  * @param {Object[]} productos Productos destacados.
  * @param {Object[]} locales Locales destacados.
  * @param {Array<{ name: string }>} categorias Categorías destacadas.
- * @param {boolean} [esVistaPrevia=false] true en la vista previa del editor (sin botón de volver).
+ * @param {boolean} [esVistaPrevia=false] true en la vista previa del editor (sin botón de volver y con el título en h2).
  * @returns {string} HTML del perfil.
  */
 function generarVistaMarcaHTML(perfil, productos, locales, categorias, esVistaPrevia = false) {
   const botonVolver = esVistaPrevia ? "" : volver("#/locales", "Volver");
+  // En la vista previa del editor la pantalla ya tiene su h1
+  const etiquetaTitulo = esVistaPrevia ? "h2" : "h1";
 
   return `${botonVolver}
     <div class="ancho-total">
       <section class="detalle-portada t-menta ${esVistaPrevia ? "" : "mt-20"}">
         <div>
           <span class="etiqueta etiqueta-petroleo mb-12">${perfil.sinCuenta ? "Marca" : "Marca oficial"}</span>
-          <h1>${escapar(perfil.brand_name || perfil.name || "Marca")}</h1>
+          <${etiquetaTitulo} class="titulo-marca">${escapar(perfil.brand_name || perfil.name || "Marca")}</${etiquetaTitulo}>
           ${perfil.brand_description ? `<p class="suave">${escapar(perfil.brand_description)}</p>` : ""}
           ${
             perfil.website || perfil.instagram

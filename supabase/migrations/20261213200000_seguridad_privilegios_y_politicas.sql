@@ -117,8 +117,9 @@ create policy "users can publish own review" on public.reviews for insert to aut
 
 -- Marcas: lectura pública
 drop policy if exists "brands son publicas" on public.brands;
+drop policy if exists "brands are public" on public.brands;
 
-create policy "brands son publicas" on public.brands for select to anon, authenticated
+create policy "brands are public" on public.brands for select to anon, authenticated
   using (true);
 
 -- Categorías: lectura pública; cada marca edita las suyas y la administración, todas

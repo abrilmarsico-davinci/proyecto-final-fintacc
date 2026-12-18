@@ -17,7 +17,7 @@ Plataforma web responsive para personas celíacas, hecha con **HTML, CSS, JavaSc
 | Comunidad  | Leer y publicar reviews de otras personas celíacas con puntuación en locales y productos. Las reviews nuevas aparecen en tiempo real.                                                                                                                                                       |
 | Puntos     | Cada cuenta nueva recibe 200 puntos de bienvenida. El cliente muestra su código Fintacc en la caja y la marca carga la compra (1 punto cada $1.000). El cliente canjea puntos por cupones con QR y la marca los valida.                                                                     |
 | Planes     | Las marcas pagan una suscripción mensual con Mercado Pago (Básico, Intermedio o Full) que define cuántos productos y locales cargan, si usan puntos y cupones, si aparecen destacadas y si ven estadísticas. La administración ve todas las suscripciones y puede asignar planes sin cobro. |
-| Marcas     | Perfil público de cada marca con descripción, sitio web, Instagram, locales y productos. Las marcas con cuenta editan su perfil y cargan productos, locales y recetas desde el backoffice.                                                                                                  |
+| Marcas     | Perfil público de cada marca con descripción, sitio web, Instagram, locales y productos. Las marcas con cuenta editan su perfil y cargan productos, locales y categorías desde el backoffice; las recetas las carga la administración.                                                      |
 
 Cuentas, marcas, locales, productos, recetas, reseñas, puntos y cupones se guardan en Supabase. Los locales, productos y marcas cargados son comercios reales sin TACC de CABA, tomados de fuentes públicas; ninguno figura como verificado hasta que el equipo lo confirme.
 
@@ -56,7 +56,7 @@ Sin Node.js, abrí la carpeta en VS Code y usá **Open with Live Server** sobre 
 ## Backend
 
 - Supabase Auth para registro, ingreso, sesiones y cambio de contraseña; perfiles y datos de negocio en PostgreSQL.
-- Políticas RLS en todas las tablas: el catálogo es público, cada marca edita lo que cargó y la administración edita todo.
+- Políticas RLS en todas las tablas: el catálogo es público, solo las marcas y la administración cargan contenido, cada marca edita lo que cargó y la administración edita todo.
 - Trigger de puntos de bienvenida y funciones transaccionales para cargar puntos, canjear y validar cupones.
 - Backoffice para administración y marcas: productos, locales, categorías y recetas con fotos (bucket `brand_assets`).
 - Formulario de solicitud de alta de comercios. Las solicitudes quedan pendientes en Supabase.
@@ -73,7 +73,7 @@ Sin Node.js, abrí la carpeta en VS Code y usá **Open with Live Server** sobre 
 ## Configurar Supabase
 
 1. Creá un proyecto en Supabase.
-2. En **SQL Editor**, ejecutá las migraciones de `supabase/migrations/` en el orden de su nombre (fecha y hora) y después `supabase/seed.sql`. Todas se pueden volver a correr sin romper datos existentes. Con la CLI de Supabase, `npx supabase db reset` hace lo mismo en una base local.
+2. En **SQL Editor**, ejecutá las migraciones de `supabase/migrations/` en el orden de su nombre (fecha y hora) y después `supabase/seed.sql`. Todas se pueden volver a correr sin romper datos existentes. Con la CLI de Supabase, `npx supabase init` y después `npx supabase db reset` hacen lo mismo en una base local.
 
    | Archivo                                                           | Qué crea                                                                                                                      |
    | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -87,7 +87,9 @@ Sin Node.js, abrí la carpeta en VS Code y usá **Open with Live Server** sobre 
    | `migrations/20261213205000_puntos_de_bienvenida.sql`              | 200 puntos de bienvenida para las cuentas nuevas                                                                              |
    | `migrations/20261213210000_suscripciones.sql`                     | Planes, suscripciones mensuales de las marcas y cobros de Mercado Pago (solo lectura desde la web)                            |
    | `migrations/20261213211000_beneficios_de_planes.sql`              | Límites de cada plan, puntos y cupones según el plan, planes sin cobro y marcas destacadas                                    |
-   | `seed.sql`                                                        | Datos iniciales: marcas, locales, productos y recetas                                                                         |
+   | `migrations/20261218230000_alta_de_contenido_por_rol.sql`         | Solo las marcas y la administración cargan productos, locales y categorías; las recetas, solo la administración               |
+   | `migrations/20261218231000_nutricion_de_recetas.sql`              | Claves de la información nutricional de las recetas, todas en inglés como las columnas                                        |
+   | `seed.sql`                                                        | Datos iniciales: planes, marcas, locales, productos y recetas                                                                 |
 
 3. Copiá la URL del proyecto y su **publishable key** (o la clave legacy `anon`) desde la configuración del proyecto.
 4. Pegalas en `js/supabase-config.js`, en `FINTACC_SUPABASE_URL` y `FINTACC_SUPABASE_PUBLISHABLE_KEY`.

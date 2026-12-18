@@ -49,7 +49,7 @@ function pantallaReceta(id) {
     "recetas",
     `${volver("#/recetas", "Recetas")}
     <section class="detalle-portada ${TONO_MOMENTO[r.momento] || "t-menta"}">
-      <div>${sello(r)}<h1>${escapar(r.nombre)}</h1><div class="chips"><span class="etiqueta">${escapar(r.momento)}</span><span class="etiqueta">${r.minutos} min</span></div></div>
+      <div>${sello()}<h1>${escapar(r.nombre)}</h1><div class="chips"><span class="etiqueta">${escapar(r.momento)}</span><span class="etiqueta">${r.minutos} min</span></div></div>
       ${
         urlSegura(r.image_url)
           ? `<span class="icono-gigante con-imagen"><img class="imagen-cubrir" src="${urlSegura(r.image_url)}" alt=""></span>`
@@ -100,7 +100,7 @@ function pantallaReceta(id) {
             : ""
         }
         <div class="caja"><div class="datos sin-margen"><div class="dato"><strong>${r.minutos} min</strong>Tiempo</div><div class="dato"><strong>${r.porciones}</strong>Porciones</div></div></div>
-        ${r.pasos.length ? `<button class="boton boton-tinta boton-ancho" data-accion="abrir-pasos" data-id="${escapar(r.id)}">Cocinar paso a paso</button>` : ""}
+        ${r.pasos.length ? `<button type="button" class="boton boton-tinta boton-ancho" data-accion="abrir-pasos" data-id="${escapar(r.id)}">Cocinar paso a paso</button>` : ""}
       </aside>
     </div>`
   );

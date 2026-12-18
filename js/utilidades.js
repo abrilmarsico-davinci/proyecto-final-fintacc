@@ -1,6 +1,6 @@
 /* =========================================================
    Utilidades
-   Formato, escape de HTML, avisos y conversión de datos.
+   Formato, escape de HTML, lectura de imágenes y conversión de datos.
    ========================================================= */
 
 /** Contenedor donde se dibuja toda la aplicación. */
@@ -46,7 +46,8 @@ function sello() {
  * @returns {string} HTML de las estrellas.
  */
 function estrellas(n) {
-  return `<span class="estrellas" role="img" aria-label="${n} de 5 estrellas">${"★".repeat(Math.round(n))}${"☆".repeat(5 - Math.round(n))}</span>`;
+  const redondeado = Math.round(n);
+  return `<span class="estrellas" role="img" aria-label="${redondeado} de 5 estrellas">${"★".repeat(redondeado)}${"☆".repeat(5 - redondeado)}</span>`;
 }
 
 /**
@@ -129,29 +130,24 @@ function comoArray(v) {
 }
 
 /**
- * Unifica las columnas de una receta (moment, minutes, steps...) con los nombres que usa la interfaz.
+ * Pasa las columnas de una receta (moment, minutes, steps...) a los nombres que usa la interfaz.
  * @param {Object} r Fila de la tabla recipes.
  * @returns {{ id: string, nombre: string, momento: string, minutos: number, porciones: number, nutricion: ?Object, ingredientes: string[], pasos: string[], idsProductos: string[], image_url: ?string }}
  */
 function normalizarReceta(r) {
-  const n = r.nutricion || r.nutrition || {};
+  const n = r.nutrition;
   return {
     id: r.id,
-    nombre: r.nombre || r.name || "",
-    momento: r.momento || r.moment || "Almuerzo",
-    minutos: r.minutos || r.minutes || 20,
-    porciones: r.porciones || r.servings || 1,
+    nombre: r.name || "",
+    momento: r.moment || "Almuerzo",
+    minutos: r.minutes || 20,
+    porciones: r.servings || 1,
     nutricion:
       n && Object.keys(n).length
-        ? {
-            calorias: n.calorias ?? n.calories,
-            proteinas: n.proteinas ?? n.proteins,
-            carbohidratos: n.carbohidratos ?? n.carbohydrates,
-            grasas: n.grasas ?? n.fats
-          }
+        ? { calorias: n.calories, proteinas: n.proteins, carbohidratos: n.carbohydrates, grasas: n.fats }
         : null,
-    ingredientes: comoArray(r.ingredientes || r.ingredients),
-    pasos: comoArray(r.pasos || r.steps),
+    ingredientes: comoArray(r.ingredients),
+    pasos: comoArray(r.steps),
     idsProductos: comoArray(r.product_ids).map(String),
     image_url: r.image_url
   };

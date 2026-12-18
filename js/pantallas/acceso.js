@@ -10,7 +10,7 @@
  * @returns {string} HTML del panel.
  */
 function panelMarca(titulo, texto) {
-  return `<div class="panel-marca"><img src="${MARCA.mono}" alt=""><div><h2>${titulo}</h2><p class="mt-16">${texto}</p></div></div>`;
+  return `<div class="panel-marca"><img src="${MARCA.mono}" alt=""><div><p class="titulo-panel">${titulo}</p><p class="mt-16">${texto}</p></div></div>`;
 }
 /**
  * Atributos de accesibilidad para un campo con error.
@@ -42,7 +42,7 @@ function pantallaAcceso() {
   return `${barraPublica()}<main class="acceso" id="contenido" tabindex="-1">
     ${panelMarca(registro ? "Tu alimentación, simplificada." : "Qué bueno verte de nuevo.", registro ? `Creá tu cuenta y recibí ${BONO_BIENVENIDA} puntos de bienvenida.` : "Ingresá para seguir encontrando productos y locales sin TACC.")}
     <div class="formulario">
-      <button class="volver sin-margen" data-accion="ir-bienvenida">← Volver</button>
+      <button type="button" class="volver sin-margen" data-accion="ir-bienvenida"><span aria-hidden="true">←</span> Volver</button>
       <h1>${registro ? "Creá tu cuenta" : "Ingresá"}</h1>
       <form id="formulario-cuenta" novalidate>
         ${registro ? `<div class="campo"><label for="nombre">Nombre</label><input type="text" id="nombre" name="nombre" autocomplete="given-name" value="${escapar(ui.borrador.nombre || "")}"${atributosError("nombre", e.nombre)}>${mensajeError("nombre", e.nombre)}</div>` : ""}
@@ -51,7 +51,7 @@ function pantallaAcceso() {
         ${e.general ? `<p class="error" role="alert">${escapar(e.general)}</p>` : ""}
         <button class="boton boton-ancho" type="submit">${registro ? "Crear cuenta" : "Ingresar"}</button>
       </form>
-      <p class="suave chico">${registro ? '¿Ya tenés cuenta? <a class="texto-acento" href="#" data-accion="ir-ingreso">Ingresá</a>' : '¿No tenés cuenta? <a class="texto-acento" href="#" data-accion="ir-registro">Creala gratis</a>'}</p>
+      <p class="suave chico">${registro ? '¿Ya tenés cuenta? <button type="button" class="texto-acento" data-accion="ir-ingreso">Ingresá</button>' : '¿No tenés cuenta? <button type="button" class="texto-acento" data-accion="ir-registro">Creala gratis</button>'}</p>
     </div>
     </main>`;
 }
