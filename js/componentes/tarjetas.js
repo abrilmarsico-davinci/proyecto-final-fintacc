@@ -152,7 +152,7 @@ function textoComercios(p) {
  */
 function tarjetaProducto(p) {
   const nombre = p.name;
-  const categoria = p.category || "Almacén";
+  const categoria = categoriasDe(p)[0] || "Almacén";
   const marca = p.brand || "Sin marca";
   const precio = p.price || 0;
   const imagen = p.image_url;

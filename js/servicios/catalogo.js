@@ -93,7 +93,6 @@ async function descargarCatalogo(usuario) {
     const propio = (fila) => fila.merchant_user_id === usuario.id;
     catalogo.productos = catalogo.productos.filter(propio);
     catalogo.locales = catalogo.locales.filter(propio);
-    catalogo.categorias = catalogo.categorias.filter(propio);
   } else {
     catalogo.locales = catalogo.locales.filter((l) => l.status === "active" || !l.status);
   }

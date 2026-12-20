@@ -1451,9 +1451,20 @@ p {
   gap: 6px;
   margin-bottom: 16px;
 }
-.campo label {
+.campo label,
+.campo legend {
   font-weight: 600;
   font-size: 0.9rem;
+}
+fieldset.campo {
+  min-width: 0;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.campo legend {
+  padding: 0;
+  margin-bottom: 6px;
 }
 .campo input,
 .campo select,
@@ -1892,16 +1903,8 @@ p {
   .acceso {
     padding: 0 16px 48px;
   }
-  .barra-superior {
-    padding: 0 10px;
-    top: 10px;
-  }
   .barra-superior .barra-vidrio {
-    padding: 0 6px 0 14px;
     gap: 8px;
-  }
-  .insignia-puntos {
-    display: none;
   }
   .bento {
     grid-template-columns: 1fr 1fr;
@@ -2039,9 +2042,6 @@ p {
   .tarjeta .visual .icono-svg {
     width: 48px;
     height: 48px;
-  }
-  .barra-superior {
-    padding: 10px 10px 8px;
   }
   .enlace-logo .imagotipo {
     height: 30px;
@@ -2907,6 +2907,17 @@ button.bloque:hover .flecha {
 }
 .asignar-plan select {
   width: auto;
+  min-width: 140px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  border-radius: var(--radio-chico);
+  border: 1.5px solid var(--linea);
+  background: var(--papel);
+}
+.asignar-plan select:focus {
+  outline: none;
+  border-color: var(--petroleo);
+  box-shadow: 0 0 0 4px var(--menta);
 }
 .marca-destacada {
   display: flex;
