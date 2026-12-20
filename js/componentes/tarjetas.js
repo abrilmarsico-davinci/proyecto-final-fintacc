@@ -159,7 +159,7 @@ function tarjetaProducto(p) {
 
   return `<a class="tarjeta" href="#/producto/${escapar(p.id)}">
     <span class="visual ${TONO_CATEGORIA[categoria] || "t-menta"}">
-      ${urlSegura(imagen) ? `<img src="${urlSegura(imagen)}" class="imagen-contener imagen-superpuesta" alt="" />` : icono(ICONO_CATEGORIA[categoria] || "frasco")}
+      ${urlSegura(imagen) ? `<img src="${urlSegura(imagen)}" class="imagen-cubrir imagen-superpuesta" alt="" />` : icono(ICONO_CATEGORIA[categoria] || "frasco")}
       ${sello()}
     </span>
     <div class="cuerpo"><h3>${escapar(nombre)}</h3><span class="meta">Marca: ${escapar(marca)}</span>${textoComercios(p) ? `<span class="meta">${escapar(textoComercios(p))}</span>` : ""}<span class="precio">${pesos(precio)}</span></div></a>`;

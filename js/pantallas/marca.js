@@ -4,6 +4,18 @@
    ========================================================= */
 
 /**
+ * Categoría destacada de la marca. Lleva al listado de productos filtrado por esa categoría;
+ * en la vista previa del editor se muestra sin acción.
+ * @param {string} nombre Nombre de la categoría.
+ * @param {boolean} esVistaPrevia true en la vista previa del editor.
+ * @returns {string} HTML del chip.
+ */
+function chipCategoriaMarca(nombre, esVistaPrevia) {
+  if (esVistaPrevia) return `<span class="chip">${escapar(nombre)}</span>`;
+  return `<button type="button" class="chip" data-accion="ver-categoria" data-valor="${escapar(nombre)}">${escapar(nombre)}</button>`;
+}
+
+/**
  * Contenido del perfil público de una marca. Se usa en la pantalla pública y en la vista previa del editor.
  * @param {ReturnType<typeof datosVistaMarca>} perfil Datos visibles de la marca.
  * @param {Object[]} productos Productos destacados.
@@ -63,7 +75,7 @@ function generarVistaMarcaHTML(perfil, productos, locales, categorias, esVistaPr
           <div class="caja">
             <h2>Categorías</h2>
             <div class="chips mt-12">
-              ${categorias.map((c) => `<span class="chip">${escapar(c.name)}</span>`).join("") || '<p class="suave chico">Sin categorías cargadas</p>'}
+              ${categorias.map((c) => chipCategoriaMarca(c.name, esVistaPrevia)).join("") || '<p class="suave chico">Sin categorías cargadas</p>'}
             </div>
           </div>
         </aside>

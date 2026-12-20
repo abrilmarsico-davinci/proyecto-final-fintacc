@@ -119,6 +119,10 @@ async function manejarClick(e) {
       ui.pestanaPerfil = "publico";
       location.hash = "#/perfil";
       break;
+    case "ver-categoria":
+      ui.categoria = valor;
+      location.hash = "#/productos";
+      break;
     case "elegir-dispositivo": {
       ui.dispositivoVistaPrevia = valor;
       const dispositivo = document.getElementById("vista-previa-dispositivo");

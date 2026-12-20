@@ -343,6 +343,7 @@ p {
 }
 .chip {
   padding: 9px 16px;
+  white-space: nowrap;
   border-radius: 999px;
   background: var(--papel);
   box-shadow: inset 0 0 0 1.5px var(--linea);
@@ -460,10 +461,15 @@ p {
   top: 14px;
 }
 .tarjeta .cuerpo {
+  flex: 1;
   padding: 16px 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+/* El precio queda abajo aunque el nombre ocupe menos líneas que el de la tarjeta vecina */
+.tarjeta .precio {
+  margin-top: auto;
 }
 .tarjeta .meta {
   font-size: 0.85rem;
@@ -1066,6 +1072,7 @@ p {
 .selector-vista button {
   flex: 1;
   padding: 10px 16px;
+  white-space: nowrap;
   border-radius: 999px;
   font-weight: 600;
   font-size: 0.9rem;
@@ -1378,14 +1385,17 @@ p {
   color: var(--blanco);
 }
 
-.boton-eliminar {
+.boton-eliminar,
+.boton-riesgo {
   color: var(--error);
   box-shadow: inset 0 0 0 2px var(--error);
   background: transparent;
   transition: all 0.2s;
 }
 .boton-eliminar:hover,
-.boton-eliminar:focus {
+.boton-eliminar:focus,
+.boton-riesgo:hover,
+.boton-riesgo:focus-visible {
   background: var(--error);
   color: var(--blanco);
 }
@@ -1963,6 +1973,31 @@ fieldset.campo {
   .fila-botones .boton {
     flex: 1 1 100%;
   }
+  .selector-vista button {
+    padding: 10px 8px;
+    font-size: 0.85rem;
+  }
+  /* En el celular la imagen va arriba y el título usa todo el ancho */
+  .detalle-portada {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .detalle-portada > .icono-gigante {
+    order: -1;
+  }
+  .detalle-portada .icono-gigante.con-imagen {
+    width: 100%;
+    height: 200px;
+  }
+  .detalle-portada .icono-gigante.con-logo {
+    width: 96px;
+    height: 96px;
+  }
+  .detalle-portada h1,
+  .detalle-portada .titulo-marca {
+    font-size: 2.2rem;
+    overflow-wrap: anywhere;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -2110,24 +2145,23 @@ fieldset.campo {
     text-decoration: none;
     flex: 1;
     height: 52px;
-    margin: 0 4px;
-    border-radius: 999px;
     transition: all 0.2s;
   }
   .nav-inferior a .icono-svg {
+    box-sizing: content-box;
     width: 22px;
     height: 22px;
+    padding: 4px 16px;
+    border-radius: 999px;
   }
+  /* La sección actual se marca con una pastilla detrás del ícono, así el texto no queda apretado */
   .nav-inferior a[aria-current="page"] {
-    background: var(--tinta);
-    color: var(--blanco);
+    color: var(--tinta);
+    font-weight: 700;
   }
   .nav-inferior a[aria-current="page"] .icono-svg {
+    background: var(--tinta);
     color: var(--blanco);
-  }
-  .nav-inferior a[aria-current="page"] span {
-    color: var(--blanco);
-    font-weight: 700;
   }
 
   .detalle-columna-principal .caja.solo-movil {
@@ -2205,7 +2239,7 @@ fieldset.campo {
 }
 .vista-previa-dispositivo.celular .detalle-portada {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr;
   text-align: left;
   padding: 32px 24px;
   gap: 16px;
@@ -2216,8 +2250,9 @@ fieldset.campo {
   line-height: 1;
 }
 .vista-previa-dispositivo.celular .detalle-portada .icono-gigante {
-  width: 100px;
-  height: 100px;
+  order: -1;
+  width: 96px;
+  height: 96px;
 }
 .vista-previa-dispositivo.celular h2 {
   font-size: 1.4rem;
@@ -2246,6 +2281,28 @@ fieldset.campo {
 }
 .vista-previa-dispositivo::-webkit-scrollbar-thumb:hover {
   background: var(--petroleo);
+}
+
+/* En el celular la vista previa ya es la del celular: no hace falta elegir dispositivo */
+@media (max-width: 640px) {
+  .vista-previa-herramientas {
+    display: none;
+  }
+  .editor-vista-previa {
+    padding: 12px;
+    min-height: 0;
+  }
+  .vista-previa-contenido {
+    padding: 24px 16px;
+  }
+  .vista-previa-dispositivo.escritorio .detalle {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .vista-previa-dispositivo .grilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* ---------- Botones del simulador ---------- */
@@ -2787,7 +2844,9 @@ button.bloque:hover .flecha {
 #contenido:focus {
   outline: none;
 }
-.visualmente-oculto {
+/* El segundo selector le gana al ancho de .campo input en los campos de archivo */
+.visualmente-oculto,
+.campo .visualmente-oculto {
   position: absolute;
   width: 1px;
   height: 1px;
