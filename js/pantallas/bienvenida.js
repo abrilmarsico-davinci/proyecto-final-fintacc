@@ -44,10 +44,10 @@ function pantallaBienvenida() {
           <div class="fila"><span class="icono t-naranja">${icono("ticket")}</span><div class="cuerpo"><h3>+${BONO_BIENVENIDA} puntos</h3><span class="meta">Bono de bienvenida al registrarte</span></div></div>
         </div>
       </div>
-      ${selloGiratorio()}
+      ${selloCircular()}
     </section>
-    <div class="marquesina-contenedor" aria-hidden="true">
-      <div class="marquesina"><div class="pista">${[...palabras, ...palabras].map((r) => `<span>${r}</span>`).join("")}</div></div>
+    <div class="cinta" aria-hidden="true">
+      <div class="palabras">${palabras.map((r) => `<span>${r}</span>`).join("")}</div>
     </div>
     <section class="franja" id="como-funciona"><div class="contenedor">
       <div class="encabezado-franja"><h2>Cómo funciona</h2><p class="intro">Todo lo que ves en la plataforma es sin TACC. Vos solo elegís qué necesitás hoy.</p></div>

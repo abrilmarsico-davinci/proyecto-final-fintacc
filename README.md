@@ -172,7 +172,7 @@ Las cuentas de demo solo sirven para probar el prototipo. Antes de desplegar a u
 - **Logo Fintacc:** la barra superior, el perfil y el pie usan los archivos oficiales del logo y el isotipo.
 - **Grillas bento** con bloques de color de la paleta (petróleo, naranja, menta, tostado y marrón).
 - **Navegación flotante** con efecto vidrio (`backdrop-filter`).
-- **Sello circular giratorio** con el isotipo, como elemento distintivo de la marca.
+- **Sello circular** con el isotipo, como elemento distintivo de la marca.
 - **Línea de tiempo con puntos** en "Cómo funciona" y en los niveles del sistema de puntos.
 - Las animaciones se desactivan si el sistema pide reducir el movimiento.
 

@@ -396,20 +396,19 @@ p {
   color: var(--naranja-texto);
 }
 
-/* ---------- Sello circular giratorio ---------- */
-.sello-giratorio {
+/* ---------- Sello circular ---------- */
+.sello-circular {
   position: absolute;
   width: 150px;
   height: 150px;
   display: grid;
   place-items: center;
 }
-.sello-giratorio svg {
+.sello-circular svg {
   position: absolute;
   inset: 0;
-  animation: girar 18s linear infinite;
 }
-.sello-giratorio .centro {
+.sello-circular .centro {
   position: relative;
   z-index: 1;
   width: 76px;
@@ -419,16 +418,10 @@ p {
   display: grid;
   place-items: center;
 }
-.sello-giratorio .centro img {
+.sello-circular .centro img {
   width: 46px;
-  filter: brightness(0) invert(1);
+  filter: brightness(0);
 }
-@keyframes girar {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 /* ---------- Tarjetas verticales para grillas ---------- */
 .grilla {
   display: grid;
@@ -616,10 +609,6 @@ p {
 .bloque:not(.tinta):not(.petroleo):not(.marron):not(.naranja) .flecha {
   background: rgba(3, 38, 34, 0.07);
 }
-.bloque p,
-.bloque .bloque-texto {
-  opacity: 0.85;
-}
 .bloque .bloque-titulo {
   font-family: var(--fuente-titulos);
   font-size: 1.05rem;
@@ -695,53 +684,32 @@ p {
 .portada-tarjetas .fila {
   color: var(--texto);
 }
-.portada-tarjetas .fila:nth-child(1) {
-  transform: rotate(-2deg);
-}
-.portada-tarjetas .fila:nth-child(2) {
-  transform: rotate(1.5deg) translateX(24px);
-}
-.portada-tarjetas .fila:nth-child(3) {
-  transform: rotate(-1deg);
-}
-.portada .sello-giratorio {
+.portada .sello-circular {
   right: 24px;
   bottom: -40px;
   z-index: 2;
 }
 
-.marquesina-contenedor {
-  margin-top: 52px;
-  padding: 12px 0;
-  overflow: hidden;
-}
-.marquesina {
-  width: 102%;
-  margin-left: -1%;
+.cinta {
+  margin-top: 64px;
   background: var(--naranja);
   color: var(--texto-sobre-naranja);
   overflow: hidden;
-  transform: rotate(-1.5deg);
 }
-.marquesina .pista {
+.cinta .palabras {
   display: flex;
+  justify-content: center;
   gap: 40px;
-  padding: 16px 0;
-  width: max-content;
-  animation: deslizar 28s linear infinite;
+  padding: 16px 24px;
+  white-space: nowrap;
   font-family: var(--fuente-titulos);
   font-weight: 700;
-  font-size: 1.6rem;
+  font-size: clamp(1.1rem, 2.4vw, 1.6rem);
   letter-spacing: -0.02em;
 }
-.marquesina .pista span::after {
+.cinta .palabras span:not(:last-child)::after {
   content: "✳";
   margin-left: 40px;
-}
-@keyframes deslizar {
-  to {
-    transform: translateX(-50%);
-  }
 }
 
 .franja {
@@ -1862,10 +1830,7 @@ p {
     padding: 48px 28px 88px;
     border-radius: 32px;
   }
-  .portada-tarjetas .fila:nth-child(2) {
-    transform: rotate(1.5deg);
-  }
-  .portada .sello-giratorio {
+  .portada .sello-circular {
     width: 120px;
     height: 120px;
     right: 28px;
@@ -2675,10 +2640,10 @@ button.bloque:hover .flecha {
 }
 
 /* ---------- Detalles de pantallas ---------- */
-.sello-giratorio circle {
+.sello-circular circle {
   fill: var(--papel);
 }
-.sello-giratorio text {
+.sello-circular text {
   fill: var(--tinta);
 }
 .imagen-contener {
