@@ -1,6 +1,6 @@
 /* =========================================================
    Perfil
-   Datos personales, contraseña y acceso al editor de la marca.
+   Datos personales, contraseña y, para las marcas, editor del perfil público y Mi plan.
    ========================================================= */
 
 /** Nombre visible de cada rol de la base. */
@@ -11,20 +11,21 @@ const NOMBRES_DE_ROL = {
 };
 
 /**
- * Perfil: nombre, contraseña y, para las marcas, el editor del perfil público.
+ * Perfil: nombre, contraseña y, para las marcas, el editor del perfil público y su plan.
  * @returns {string} HTML de la pantalla.
  */
 function pantallaPerfil() {
   const esMarca = estado.usuario.rol === ROLES.marca;
   const pestanaActual = ui.pestanaPerfil || "personal";
-  const tituloMostrar =
-    esMarca && pestanaActual === "publico"
-      ? estado.usuario.nombreMarca || estado.usuario.nombre
-      : `Hola, ${estado.usuario.nombre}`;
+  const titulos = {
+    publico: estado.usuario.nombreMarca || estado.usuario.nombre,
+    plan: "Mi plan"
+  };
+  const tituloMostrar = (esMarca && titulos[pestanaActual]) || `Hola, ${estado.usuario.nombre}`;
 
   return estructuraPagina(
     "perfil",
-    `<div class="estrecho ${esMarca && pestanaActual === "publico" ? "ancho-completo" : ""}">
+    `<div class="estrecho ${esMarca && pestanaActual !== "personal" ? "ancho-completo" : ""}">
     <div class="cabecera-pagina">
       <h1>${escapar(tituloMostrar)}</h1>
       ${pestanaActual === "personal" ? `<span class="contador">${escapar(estado.usuario.email)}</span>` : ""}
@@ -36,6 +37,7 @@ function pantallaPerfil() {
       <div class="selector-vista selector-pestanas" role="group" aria-label="Secciones del perfil">
         <button type="button" data-accion="perfil-pestana" data-valor="personal" aria-pressed="${pestanaActual === "personal"}">Datos personales</button>
         <button type="button" data-accion="perfil-pestana" data-valor="publico" aria-pressed="${pestanaActual === "publico"}">Perfil público</button>
+        <button type="button" data-accion="perfil-pestana" data-valor="plan" aria-pressed="${pestanaActual === "plan"}">Mi plan</button>
       </div>
     `
         : ""
@@ -161,9 +163,11 @@ function pantallaPerfil() {
         : ""
     }
 
+    ${esMarca && pestanaActual === "plan" ? contenidoMiPlan() : ""}
+
     <section class="fila-botones mt-24">
-      ${estado.usuario.rol === ROLES.administracion ? '<a class="boton boton-marron" href="#/backoffice">Panel de administración</a><a class="boton boton-secundario" href="#/plan">Suscripciones</a>' : ""}
-      ${estado.usuario.rol === ROLES.marca ? '<a class="boton boton-petroleo" href="#/backoffice">Panel de mi marca</a><a class="boton boton-secundario" href="#/plan">Mi plan</a>' : ""}
+      ${estado.usuario.rol === ROLES.administracion ? '<a class="boton boton-marron solo-escritorio" href="#/backoffice">Panel de administración</a><a class="boton boton-secundario" href="#/plan">Suscripciones</a>' : ""}
+      ${estado.usuario.rol === ROLES.marca ? '<a class="boton boton-petroleo solo-escritorio" href="#/backoffice">Panel de mi marca</a>' : ""}
       <button type="button" class="boton boton-secundario" data-accion="cerrar-sesion">Cerrar sesión</button>
     </section>
   </div>`

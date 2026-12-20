@@ -130,6 +130,18 @@ function comoArray(v) {
 }
 
 /**
+ * Categorías de un producto. La columna guarda una o varias, separadas por coma.
+ * @param {Object} producto Fila de la tabla products.
+ * @returns {string[]} Nombres de las categorías.
+ */
+function categoriasDe(producto) {
+  return String(producto.category || "")
+    .split(",")
+    .map((nombre) => nombre.trim())
+    .filter(Boolean);
+}
+
+/**
  * Pasa las columnas de una receta (moment, minutes, steps...) a los nombres que usa la interfaz.
  * @param {Object} r Fila de la tabla recipes.
  * @returns {{ id: string, nombre: string, momento: string, minutos: number, porciones: number, nutricion: ?Object, ingredientes: string[], pasos: string[], idsProductos: string[], image_url: ?string }}

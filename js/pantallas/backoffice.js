@@ -1,6 +1,7 @@
 /* =========================================================
    Backoffice
    Alta, edición y baja de productos, locales, categorías y recetas.
+   Las categorías y las recetas son de la administración: las marcas eligen las categorías de cada producto.
    ========================================================= */
 
 /**
@@ -39,6 +40,17 @@ const TEXTOS_BACKOFFICE = {
 };
 
 /**
+ * Pestaña del backoffice que corresponde mostrar. Categorías y recetas son solo de la administración.
+ * @param {string} rol Rol de la cuenta.
+ * @returns {keyof TEXTOS_BACKOFFICE}
+ */
+function pestanaBackofficeActual(rol) {
+  const pestana = ui.pestanaBackoffice || "productos";
+  const soloAdministracion = pestana === "categorias" || pestana === "recetas";
+  return soloAdministracion && rol !== ROLES.administracion ? "productos" : pestana;
+}
+
+/**
  * Backoffice para administración y marcas, con pestañas por tipo de registro.
  * @returns {string} HTML de la pantalla.
  */
@@ -46,11 +58,19 @@ function pantallaBackoffice() {
   const rol = estado.usuario.rol;
   if (rol !== ROLES.administracion && rol !== ROLES.marca) return pantallaNoEncontrada();
 
-  const pestana = ui.pestanaBackoffice || "productos";
+  const pestana = pestanaBackofficeActual(rol);
 
+  // El backoffice se usa desde una computadora: en pantallas chicas se muestra un aviso en su lugar
   return estructuraPagina(
     "backoffice",
     `
+    <div class="solo-movil">
+      <h1 class="visualmente-oculto">Backoffice</h1>
+      ${volver("#/perfil", "Mi perfil")}
+      ${vacio("El backoffice se usa desde una computadora", "Para cargar y editar el contenido, ingresá desde una pantalla más grande.")}
+    </div>
+
+    <div class="solo-escritorio">
     <div class="cabecera-pagina">
       <h1>Backoffice</h1>
       ${
@@ -63,8 +83,12 @@ function pantallaBackoffice() {
     <div class="selector-vista selector-pestanas selector-pestanas-ancho" role="group" aria-label="Secciones del backoffice">
       <button type="button" data-accion="backoffice-pestana" data-valor="productos" aria-pressed="${pestana === "productos"}">Productos</button>
       <button type="button" data-accion="backoffice-pestana" data-valor="locales" aria-pressed="${pestana === "locales"}">Locales</button>
-      <button type="button" data-accion="backoffice-pestana" data-valor="categorias" aria-pressed="${pestana === "categorias"}">Categorías</button>
-      ${rol === ROLES.administracion ? `<button type="button" data-accion="backoffice-pestana" data-valor="recetas" aria-pressed="${pestana === "recetas"}">Recetas</button>` : ""}
+      ${
+        rol === ROLES.administracion
+          ? `<button type="button" data-accion="backoffice-pestana" data-valor="categorias" aria-pressed="${pestana === "categorias"}">Categorías</button>
+      <button type="button" data-accion="backoffice-pestana" data-valor="recetas" aria-pressed="${pestana === "recetas"}">Recetas</button>`
+          : ""
+      }
     </div>
 
     ${rol === ROLES.marca ? avisoPlanBackoffice() : ""}
@@ -78,6 +102,7 @@ function pantallaBackoffice() {
         <p class="suave">Cargando datos...</p>
       </div>
     </section>
+    </div>
   `
   );
 }
@@ -149,6 +174,45 @@ async function cargarTablaBackoffice(pestana, rol) {
 }
 
 /**
+ * Fotos guardadas de un registro. Los registros viejos solo tienen image_url.
+ * @param {Object} registro Producto, local o receta.
+ * @returns {string[]} URLs de las fotos.
+ */
+function fotosDelRegistro(registro) {
+  const fotos = comoArray(registro.images);
+  if (fotos.length) return fotos;
+  return registro.image_url ? [registro.image_url] : [];
+}
+
+/**
+ * Miniaturas de las fotos cargadas en el formulario.
+ * @param {string[]} fotos URLs de las fotos.
+ * @returns {string} HTML de las miniaturas.
+ */
+function miniaturas(fotos) {
+  return fotos.map((foto) => `<img class="miniatura" src="${urlSegura(foto)}" alt="">`).join("");
+}
+
+/**
+ * Campo para subir varias fotos, con las miniaturas de las que ya tiene el registro.
+ * @param {string} titulo Título del campo.
+ * @param {string[]} fotos URLs de las fotos actuales.
+ * @returns {string} HTML del campo.
+ */
+function campoFotos(titulo, fotos) {
+  return `
+      <div class="campo">
+        <span class="etiqueta-campo">${titulo} (podés elegir varias)</span>
+        <label class="zona-archivo" for="campo-imagenes">
+          <span class="texto-acento chico">Hacé clic para subir fotos</span>
+          <span class="ayuda-archivo">Formatos JPG, PNG o WebP. La primera es la principal.</span>
+        </label>
+        <input type="file" id="campo-imagenes" class="visualmente-oculto" accept="image/jpeg,image/png,image/webp" multiple>
+        <div class="fila-chips" id="vista-previa-imagenes">${miniaturas(fotos)}</div>
+      </div>`;
+}
+
+/**
  * Formulario de alta o edición de un producto, local, categoría o receta, con subida de fotos.
  * @param {keyof TABLAS_DB} tipo Tipo de registro.
  * @param {?string} [id=null] Id del registro a editar; sin id crea uno nuevo.
@@ -168,24 +232,25 @@ async function modalFormularioBackoffice(tipo, id = null) {
     return;
   }
 
+  // Fotos del producto, local o receta (la primera es la principal)
+  let fotos = fotosDelRegistro(registro);
   let camposHTML = "";
   let productosReceta = [];
 
   if (tipo === "productos") {
-    const categoriasSeleccionadas = (registro.category || "").split(",").map((s) => s.trim());
+    const categoriasSeleccionadas = categoriasDe(registro);
 
     camposHTML = `
       <div class="campo"><label for="backoffice-nombre">Nombre del producto</label><input type="text" id="backoffice-nombre" name="nombre" value="${escapar(registro.name || "")}" required></div>
       <div class="campo"><label for="backoffice-marca">Marca del producto</label><input type="text" id="backoffice-marca" name="marca" value="${escapar(registro.brand || (estado.usuario.rol === ROLES.marca ? estado.usuario.nombreMarca || "" : ""))}" placeholder="Ej: Sintaxis, Doña Pacha" required></div>
 
-      <div class="campo">
-        <label for="buscador-categorias">Categorías</label>
-        <input type="search" class="buscador-lista" id="buscador-categorias" placeholder="Buscar categoría...">
-        <div class="lista-checkboxes" id="lista-checkboxes-categorias">
+      <fieldset class="campo">
+        <legend>Categorías</legend>
+        <div class="lista-checkboxes">
           ${categoriasExistentes
             .map(
               (c) => `
-            <label data-nombre="${escapar(c.toLowerCase())}">
+            <label>
               <input type="checkbox" name="categorias" value="${escapar(c)}" ${categoriasSeleccionadas.includes(c) ? "checked" : ""}>
               ${escapar(c)}
             </label>
@@ -194,19 +259,9 @@ async function modalFormularioBackoffice(tipo, id = null) {
             .join("")}
           ${!categoriasExistentes.length ? '<p class="suave chico p-8">No hay categorías creadas.</p>' : ""}
         </div>
-      </div>
+      </fieldset>
 
-      <div class="campo">
-        <span class="etiqueta-campo">Fotos del producto (múltiples)</span>
-        <label class="zona-archivo" for="campo-imagenes">
-          <span class="texto-acento chico">Hacé clic para subir fotos</span>
-          <span class="ayuda-archivo">Formatos JPG, PNG o WebP (podés elegir varias). La primera es la principal.</span>
-        </label>
-        <input type="file" id="campo-imagenes" class="visualmente-oculto" accept="image/jpeg,image/png,image/webp" multiple>
-        <div class="fila-chips" id="vista-previa-imagenes">
-          ${(comoArray(registro.images).length ? comoArray(registro.images) : registro.image_url ? [registro.image_url] : []).map((img) => `<img class="miniatura" src="${urlSegura(img)}" alt="">`).join("")}
-        </div>
-      </div>
+      ${campoFotos("Fotos del producto", fotos)}
 
       <div class="campo">
         <label for="backoffice-precio">Precio</label>
@@ -225,11 +280,7 @@ async function modalFormularioBackoffice(tipo, id = null) {
         <label for="backoffice-tipo">Tipo de local</label>
         <select id="backoffice-tipo" name="tipo" required>
           <option value="">Elegí una opción</option>
-          <option ${registro.type === "Restaurante" ? "selected" : ""}>Restaurante</option>
-          <option ${registro.type === "Dietética" ? "selected" : ""}>Dietética</option>
-          <option ${registro.type === "Panadería" ? "selected" : ""}>Panadería</option>
-          <option ${registro.type === "Café" ? "selected" : ""}>Café</option>
-          <option ${registro.type === "Otro" ? "selected" : ""}>Otro</option>
+          ${["Restaurante", "Dietética", "Panadería", "Café", "Otro"].map((t) => `<option ${registro.type === t ? "selected" : ""}>${t}</option>`).join("")}
         </select>
       </div>
 
@@ -238,19 +289,7 @@ async function modalFormularioBackoffice(tipo, id = null) {
         <input id="backoffice-menu" name="menu" type="url" value="${escapar(registro.menu_url || "")}" placeholder="Ej: https://misitio.com/menu.pdf">
       </div>
 
-      <div class="campo">
-        <span class="etiqueta-campo">Fotos del local (múltiples)</span>
-        <label class="zona-archivo" for="campo-imagenes">
-          <span class="texto-acento chico">Hacé clic para subir fotos</span>
-          <span class="ayuda-archivo">Formatos JPG, PNG o WebP (podés elegir varias)</span>
-        </label>
-        <input type="file" id="campo-imagenes" class="visualmente-oculto" accept="image/jpeg,image/png,image/webp" multiple>
-        <div class="fila-chips" id="vista-previa-imagenes">
-          ${comoArray(registro.images)
-            .map((img) => `<img class="miniatura" src="${urlSegura(img)}" alt="">`)
-            .join("")}
-        </div>
-      </div>
+      ${campoFotos("Fotos del local", fotos)}
     `;
   } else if (tipo === "categorias") {
     camposHTML = `<div class="campo"><label for="backoffice-nombre">Nombre de la categoría</label><input type="text" id="backoffice-nombre" name="nombre" value="${escapar(registro.name || "")}" required></div>`;
@@ -265,9 +304,9 @@ async function modalFormularioBackoffice(tipo, id = null) {
       <div class="campo"><label for="backoffice-ingredientes">Ingredientes (uno por línea)</label><textarea id="backoffice-ingredientes" name="ingredientes" rows="5" placeholder="Ej: 250 g de premezcla para chipá">${escapar(r.ingredientes.join("\n"))}</textarea></div>
       <div class="campo"><label for="backoffice-pasos">Paso a paso (un paso por línea)</label><textarea id="backoffice-pasos" name="pasos" rows="6" placeholder="Ej: Precalentá el horno a 200 °C.">${escapar(r.pasos.join("\n"))}</textarea></div>
 
-      <div class="campo">
-        <label for="buscador-productos-receta">Productos de la receta</label>
-        <input type="search" class="buscador-lista" id="buscador-productos-receta" placeholder="Buscar producto...">
+      <fieldset class="campo">
+        <legend>Productos de la receta</legend>
+        <input type="search" class="buscador-lista" id="buscador-productos-receta" placeholder="Buscar producto..." aria-label="Buscar producto">
         <div class="lista-checkboxes" id="lista-productos-receta">
           ${productosDisponibles
             .map(
@@ -280,19 +319,9 @@ async function modalFormularioBackoffice(tipo, id = null) {
             .join("")}
           ${!productosDisponibles.length ? '<p class="suave chico p-8">No hay productos cargados.</p>' : ""}
         </div>
-      </div>
+      </fieldset>
 
-      <div class="campo">
-        <span class="etiqueta-campo">Fotos de la receta (múltiples)</span>
-        <label class="zona-archivo" for="campo-imagenes">
-          <span class="texto-acento chico">Hacé clic para subir fotos</span>
-          <span class="ayuda-archivo">Formatos JPG, PNG o WebP (podés elegir varias). La primera es la principal.</span>
-        </label>
-        <input type="file" id="campo-imagenes" class="visualmente-oculto" accept="image/jpeg,image/png,image/webp" multiple>
-        <div class="fila-chips" id="vista-previa-imagenes">
-          ${(comoArray(registro.images).length ? comoArray(registro.images) : registro.image_url ? [registro.image_url] : []).map((img) => `<img class="miniatura" src="${urlSegura(img)}" alt="">`).join("")}
-        </div>
-      </div>
+      ${campoFotos("Fotos de la receta", fotos)}
     `;
     productosReceta = productosDisponibles;
   }
@@ -304,13 +333,6 @@ async function modalFormularioBackoffice(tipo, id = null) {
       <button class="boton boton-ancho mt-20" type="submit">Guardar</button>
     </form>
   `);
-
-  // Fotos del producto, local o receta (la primera es la principal)
-  let imagenesLocales = comoArray(registro.images).length
-    ? comoArray(registro.images)
-    : registro.image_url
-      ? [registro.image_url]
-      : [];
 
   const campoImagenes = fondo.querySelector("#campo-imagenes");
 
@@ -352,10 +374,8 @@ async function modalFormularioBackoffice(tipo, id = null) {
       }
       e.target.value = "";
 
-      imagenesLocales = [...imagenesLocales, ...urlsNuevas];
-      cajaVistaPrevia.innerHTML = imagenesLocales
-        .map((img) => `<img class="miniatura" src="${urlSegura(img)}" alt="">`)
-        .join("");
+      fotos = [...fotos, ...urlsNuevas];
+      cajaVistaPrevia.innerHTML = miniaturas(fotos);
     });
   }
 
@@ -369,24 +389,6 @@ async function modalFormularioBackoffice(tipo, id = null) {
         l.hidden = !l.dataset.nombre.includes(t);
       });
     });
-  }
-
-  // Buscador de categorías: sin búsqueda muestra las primeras 5
-  const buscadorCategorias = fondo.querySelector("#buscador-categorias");
-  const etiquetasCategoria = Array.from(fondo.querySelectorAll("#lista-checkboxes-categorias label"));
-
-  const filtrarCategorias = (termino) => {
-    let mostradas = 0;
-    etiquetasCategoria.forEach((label) => {
-      const coincide = label.dataset.nombre.includes(termino.toLowerCase());
-      const visible = coincide && (termino !== "" || mostradas < 5);
-      label.hidden = !visible;
-      if (visible && termino === "") mostradas++;
-    });
-  };
-  if (buscadorCategorias) {
-    filtrarCategorias("");
-    buscadorCategorias.addEventListener("input", (e) => filtrarCategorias(e.target.value));
   }
 
   // Formato del precio mientras se escribe
@@ -430,16 +432,12 @@ async function modalFormularioBackoffice(tipo, id = null) {
         estado.usuario.nombre;
 
       valores.category = categoriasMarcadas.join(", ");
-      valores.images = imagenesLocales;
-      if (imagenesLocales.length > 0) valores.image_url = imagenesLocales[0];
       valores.price = parseFloat(textoPrecio) || 0;
     } else if (tipo === "locales") {
       valores.name = datosFormulario.get("nombre");
       valores.address = datosFormulario.get("direccion");
       valores.type = datosFormulario.get("tipo");
       valores.menu_url = datosFormulario.get("menu");
-      valores.images = imagenesLocales;
-      if (imagenesLocales.length > 0) valores.image_url = imagenesLocales[0];
     } else if (tipo === "categorias") {
       valores.name = datosFormulario.get("nombre");
     } else if (tipo === "recetas") {
@@ -462,9 +460,12 @@ async function modalFormularioBackoffice(tipo, id = null) {
       valores.steps = lineas("pasos");
       valores.product_ids = idsProductos;
       valores.store_ids = idsLocalesReceta;
-      valores.images = imagenesLocales;
-      if (imagenesLocales.length > 0) valores.image_url = imagenesLocales[0];
       if (!esEdicion) valores.id = `receta-${Date.now()}`;
+    }
+
+    if (tipo !== "categorias") {
+      valores.images = fotos;
+      if (fotos.length) valores.image_url = fotos[0];
     }
 
     // Los locales nuevos necesitan id, token de QR y estado inicial

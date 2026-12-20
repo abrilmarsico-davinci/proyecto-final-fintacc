@@ -44,7 +44,7 @@ function textoEstadoProductos() {
  */
 function pantallaProductos() {
   const fuente = db.productos || [];
-  const categorias = ["Todas", ...new Set(fuente.map((p) => p.category || "Almacén").filter(Boolean))];
+  const categorias = ["Todas", ...new Set(fuente.flatMap(categoriasDe))];
   const { productos, total, hayMas, cargando, error } = listadoProductos;
   const primeraCarga = cargando && !productos.length;
 
@@ -191,7 +191,7 @@ function pantallaProducto(id) {
   let donde = localesDeProducto(p);
   if (!donde.length && p.merchant_user_id)
     donde = (db.locales || []).filter((l) => l.merchant_user_id === p.merchant_user_id);
-  const categoria = p.category || "Almacén";
+  const categoria = categoriasDe(p)[0] || "Almacén";
   const marca = p.brand || "Marca";
 
   return estructuraPagina(

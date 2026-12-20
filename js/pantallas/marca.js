@@ -107,15 +107,7 @@ function pantallaMarcaPublica(id) {
         .map(String)
         .some((x) => idsLocales.includes(x))
     );
-    const nombres = new Set();
-    productos.forEach((p) =>
-      String(p.category || "")
-        .split(",")
-        .map((x) => x.trim())
-        .filter(Boolean)
-        .forEach((n) => nombres.add(n))
-    );
-    categorias = [...nombres].map((name) => ({ name }));
+    categorias = [...new Set(productos.flatMap(categoriasDe))].map((name) => ({ name }));
   }
 
   return estructuraPagina(

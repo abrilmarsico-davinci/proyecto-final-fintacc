@@ -152,7 +152,7 @@ function textoComercios(p) {
  */
 function tarjetaProducto(p) {
   const nombre = p.name;
-  const categoria = p.category || "Almacén";
+  const categoria = categoriasDe(p)[0] || "Almacén";
   const marca = p.brand || "Sin marca";
   const precio = p.price || 0;
   const imagen = p.image_url;
@@ -182,11 +182,11 @@ function tarjetaLocal(l) {
 }
 
 /**
- * Sello circular giratorio de la página de bienvenida (decorativo).
+ * Sello circular de la página de bienvenida (decorativo).
  * @returns {string} HTML del sello.
  */
-function selloGiratorio() {
-  return `<div class="sello-giratorio" aria-hidden="true">
+function selloCircular() {
+  return `<div class="sello-circular" aria-hidden="true">
     <svg viewBox="0 0 150 150"><defs><path id="circulo" d="M75 75 m-60 0 a60 60 0 1 1 120 0 a60 60 0 1 1 -120 0"/></defs>
       <circle cx="75" cy="75" r="74"/>
       <text font-family="Poppins, sans-serif" font-size="13" font-weight="700"><textPath href="#circulo" textLength="370" lengthAdjust="spacing">VERIFICADO · COMÉ SEGURO · SIN VUELTAS · </textPath></text>

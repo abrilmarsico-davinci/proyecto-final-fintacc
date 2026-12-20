@@ -91,7 +91,7 @@ async function eliminarRegistro(tipo, id) {
  * @returns {Promise<string[]>}
  */
 async function obtenerNombresCategorias() {
-  const { data, error } = await clienteSupabase().from("categories").select("name");
+  const { data, error } = await clienteSupabase().from("categories").select("name").order("name");
 
   if (error) {
     console.error("Error al traer las categorías: ", error);
@@ -124,7 +124,7 @@ async function obtenerProductosParaReceta() {
 async function obtenerDatosEditor(idUsuario) {
   const sb = clienteSupabase();
   const [categorias, productos, locales, perfil] = await Promise.all([
-    sb.from("categories").select("id, name").eq("merchant_user_id", idUsuario).order("name"),
+    sb.from("categories").select("id, name").order("name"),
     sb.from("products").select("*").eq("merchant_user_id", idUsuario).order("name"),
     sb.from("stores").select("*").eq("merchant_user_id", idUsuario).order("name"),
     sb
@@ -143,8 +143,11 @@ async function obtenerDatosEditor(idUsuario) {
   // Como el id es único, llega un solo perfil o ninguno
   if (!perfil.data[0]) throw new Error("No encontramos el perfil de la marca. Volvé a ingresar.");
 
+  // Las categorías son de todo el catálogo: la marca destaca las que usan sus productos
+  const usadas = new Set((productos.data || []).flatMap(categoriasDe));
+
   return {
-    categorias: categorias.data || [],
+    categorias: (categorias.data || []).filter((c) => usadas.has(c.name)),
     productos: productos.data || [],
     locales: locales.data || [],
     perfil: perfil.data[0]

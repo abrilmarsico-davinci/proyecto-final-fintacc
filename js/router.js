@@ -25,6 +25,12 @@ function render() {
     return;
   }
   const { seccion, id } = rutaActual();
+  // Mi plan de la marca vive en su perfil; #/plan sigue andando (por ejemplo, al volver de Mercado Pago)
+  if (seccion === "plan" && estado.usuario.rol === ROLES.marca) {
+    ui.pestanaPerfil = "plan";
+    location.replace("#/perfil");
+    return;
+  }
   const rutas = {
     "": pantallaInicio,
     recetas: pantallaRecetas,
@@ -47,9 +53,9 @@ function render() {
   if (seccion === "puntos" && esGestorPuntos()) cargarActividadPuntos();
   if (seccion === "perfil" && estado.usuario.rol === ROLES.marca && ui.pestanaPerfil === "publico")
     cargarEditorPublico();
-  if (seccion === "backoffice") cargarTablaBackoffice(ui.pestanaBackoffice || "productos", estado.usuario.rol);
+  if (seccion === "backoffice") cargarTablaBackoffice(pestanaBackofficeActual(estado.usuario.rol), estado.usuario.rol);
   if (seccion === "plan" && estado.usuario.rol === ROLES.administracion) cargarSuscripcionesAdministracion();
-  if (seccion === "plan" && estado.suscripcion?.status === "pending") esperarConfirmacionDelPago();
+  if (estaEnMiPlan() && estado.suscripcion?.status === "pending") esperarConfirmacionDelPago();
 }
 
 /**
