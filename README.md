@@ -17,7 +17,7 @@ Plataforma web responsive para personas celíacas, hecha con **HTML, CSS, JavaSc
 | Comunidad  | Leer y publicar reviews de otras personas celíacas con puntuación en locales y productos. Las reviews nuevas aparecen en tiempo real.                                                                                                                                                       |
 | Puntos     | Cada cuenta nueva recibe 200 puntos de bienvenida. El cliente muestra su código Fintacc en la caja y la marca carga la compra (1 punto cada $1.000). El cliente canjea puntos por cupones con QR y la marca los valida.                                                                     |
 | Planes     | Las marcas pagan una suscripción mensual con Mercado Pago (Básico, Intermedio o Full) que define cuántos productos y locales cargan, si usan puntos y cupones, si aparecen destacadas y si ven estadísticas. La administración ve todas las suscripciones y puede asignar planes sin cobro. |
-| Marcas     | Perfil público de cada marca con descripción, sitio web, Instagram, locales y productos. Las marcas con cuenta editan su perfil y cargan productos, locales y categorías desde el backoffice; las recetas las carga la administración.                                                      |
+| Marcas     | Perfil público de cada marca con descripción, sitio web, Instagram, locales y productos. Las marcas con cuenta editan su perfil y cargan productos y locales desde el backoffice, eligiendo la categoría de cada producto; las categorías y las recetas las carga la administración.        |
 
 Cuentas, marcas, locales, productos, recetas, reseñas, puntos y cupones se guardan en Supabase. Los locales, productos y marcas cargados son comercios reales sin TACC de CABA, tomados de fuentes públicas; ninguno figura como verificado hasta que el equipo lo confirme.
 
@@ -58,7 +58,7 @@ Sin Node.js, abrí la carpeta en VS Code y usá **Open with Live Server** sobre 
 - Supabase Auth para registro, ingreso, sesiones y cambio de contraseña; perfiles y datos de negocio en PostgreSQL.
 - Políticas RLS en todas las tablas: el catálogo es público, solo las marcas y la administración cargan contenido, cada marca edita lo que cargó y la administración edita todo.
 - Trigger de puntos de bienvenida y funciones transaccionales para cargar puntos, canjear y validar cupones.
-- Backoffice para administración y marcas: productos, locales, categorías y recetas con fotos (bucket `brand_assets`).
+- Backoffice para administración y marcas: productos, locales, categorías y recetas con fotos (bucket `brand_assets`). Las categorías las administra el equipo y cada producto elige las suyas.
 - Formulario de solicitud de alta de comercios. Las solicitudes quedan pendientes en Supabase.
 
 ## Cliente web
@@ -89,7 +89,8 @@ Sin Node.js, abrí la carpeta en VS Code y usá **Open with Live Server** sobre 
    | `migrations/20261213211000_beneficios_de_planes.sql`              | Límites de cada plan, puntos y cupones según el plan, planes sin cobro y marcas destacadas                                    |
    | `migrations/20261218230000_alta_de_contenido_por_rol.sql`         | Solo las marcas y la administración cargan productos, locales y categorías; las recetas, solo la administración               |
    | `migrations/20261218231000_nutricion_de_recetas.sql`              | Claves de la información nutricional de las recetas, todas en inglés como las columnas                                        |
-   | `seed.sql`                                                        | Datos iniciales: planes, marcas, locales, productos y recetas                                                                 |
+   | `migrations/20261220190000_categorias_fijas.sql`                  | 7 categorías para todo el catálogo, reasignación de los productos y edición solo para la administración                       |
+   | `seed.sql`                                                        | Datos iniciales: planes, categorías, marcas, locales, productos y recetas                                                     |
 
 3. Copiá la URL del proyecto y su **publishable key** (o la clave legacy `anon`) desde la configuración del proyecto.
 4. Pegalas en `js/supabase-config.js`, en `FINTACC_SUPABASE_URL` y `FINTACC_SUPABASE_PUBLISHABLE_KEY`.
@@ -151,7 +152,7 @@ Para ponerlo en marcha:
 
    En modo prueba, Mercado Pago pide que paguen cuentas de prueba: agregá `MP_EMAIL_PRUEBA=<email del comprador de prueba>` a los secretos.
 
-4. La marca entra a **Mi plan**, elige uno y paga en Mercado Pago. Al volver, el plan se activa cuando llega el aviso del webhook.
+4. La marca entra a **Mi perfil → Mi plan**, elige uno y paga en Mercado Pago. Al volver, el plan se activa cuando llega el aviso del webhook.
 
 ## Circuito de puntos
 

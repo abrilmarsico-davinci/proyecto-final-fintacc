@@ -86,20 +86,30 @@ function estadoDeMiPlan() {
 }
 
 /**
- * Pantalla de planes. La marca ve su plan y los planes disponibles; la administración, las suscripciones.
+ * Pantalla de suscripciones de la administración. La marca ve su plan dentro de Mi perfil.
  * @returns {string} HTML de la pantalla.
  */
 function pantallaPlanes() {
-  const rol = estado.usuario.rol;
-  if (rol === ROLES.administracion) return pantallaSuscripcionesAdministracion();
-  if (rol !== ROLES.marca) return pantallaNoEncontrada();
+  if (estado.usuario.rol === ROLES.administracion) return pantallaSuscripcionesAdministracion();
+  return pantallaNoEncontrada();
+}
 
+/**
+ * Indica si la marca está viendo Mi plan, en su perfil.
+ * @returns {boolean}
+ */
+function estaEnMiPlan() {
+  return rutaActual().seccion === "perfil" && ui.pestanaPerfil === "plan";
+}
+
+/**
+ * Plan de la marca y planes disponibles, para la pestaña Mi plan del perfil.
+ * @returns {string} HTML de la sección.
+ */
+function contenidoMiPlan() {
   const actual = planActual();
 
-  return estructuraPagina(
-    "plan",
-    `
-    <div class="cabecera-pagina"><h1>Mi plan</h1></div>
+  return `
     ${estadoDeMiPlan()}
     <section class="seccion">
       <h2 class="mb-16">${actual ? "Cambiar de plan" : "Elegí tu plan"}</h2>
@@ -115,8 +125,7 @@ function pantallaPlanes() {
           })
           .join("")}
       </div>
-    </section>`
-  );
+    </section>`;
 }
 
 /** Espera en curso de la confirmación del pago, para no programar dos a la vez. */
@@ -130,7 +139,7 @@ function esperarConfirmacionDelPago() {
   if (esperaDelPago) return;
   esperaDelPago = setTimeout(async () => {
     esperaDelPago = null;
-    if (rutaActual().seccion !== "plan") return;
+    if (!estaEnMiPlan()) return;
     await revisarPagoPendiente();
   }, 10000);
 }

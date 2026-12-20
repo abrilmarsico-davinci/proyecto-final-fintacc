@@ -38,11 +38,11 @@ function pantallaInicio() {
         </a>
       </section>
       
-      <section class="seccion"><div class="seccion-titulo"><h2>Últimos productos creados</h2><a href="#/backoffice">Gestionar</a></div>
+      <section class="seccion"><div class="seccion-titulo"><h2>Últimos productos creados</h2><a class="solo-escritorio" href="#/backoffice">Gestionar</a></div>
         ${misProductos.length ? `<div class="grilla">${misProductos.slice(0, 4).map(tarjetaProducto).join("")}</div>` : vacio("Sin productos", "Creá tu primer producto en el Backoffice.")}
       </section>
       
-      <section class="seccion"><div class="seccion-titulo"><h2>Mis locales</h2><a href="#/backoffice">Gestionar</a></div>
+      <section class="seccion"><div class="seccion-titulo"><h2>Mis locales</h2><a class="solo-escritorio" href="#/backoffice">Gestionar</a></div>
         ${misLocales.length ? `<div class="grilla filas">${misLocales.slice(0, 4).map(tarjetaLocal).join("")}</div>` : vacio("Sin locales", "Creá tu primer local en el Backoffice.")}
       </section>
     `

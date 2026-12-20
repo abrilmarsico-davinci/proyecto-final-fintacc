@@ -9,10 +9,12 @@ const TONO_MOMENTO = { Desayuno: "t-naranja", Almuerzo: "t-menta", Merienda: "t-
 /** Color de fondo de cada categoría de producto. */
 const TONO_CATEGORIA = {
   Panificados: "t-tostado",
+  "Dulces y pastelería": "t-marron",
+  "Galletitas y snacks": "t-naranja",
+  "Harinas y premezclas": "t-tostado",
   Almacén: "t-naranja",
-  Bebidas: "t-menta",
-  Snacks: "t-marron",
-  Refrigerados: "t-menta"
+  "Refrigerados y congelados": "t-menta",
+  "Bebidas y cafetería": "t-menta"
 };
 
 /** Trazos SVG de los íconos de línea, por nombre. */
@@ -70,10 +72,12 @@ const ICONO_MOMENTO = { Desayuno: "sol", Almuerzo: "cuenco", Merienda: "taza", C
 /** Ícono de cada categoría de producto. */
 const ICONO_CATEGORIA = {
   Panificados: "pan",
+  "Dulces y pastelería": "galleta",
+  "Galletitas y snacks": "galleta",
+  "Harinas y premezclas": "bolsa",
   Almacén: "frasco",
-  Bebidas: "botella",
-  Snacks: "galleta",
-  Refrigerados: "frio"
+  "Refrigerados y congelados": "frio",
+  "Bebidas y cafetería": "taza"
 };
 
 /** Ícono de cada tipo de local. */

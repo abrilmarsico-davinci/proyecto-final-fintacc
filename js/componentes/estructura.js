@@ -43,7 +43,7 @@ function barraSuperior(actual) {
         <nav class="menu solo-escritorio" aria-label="Navegación principal">
           ${seccionesVisibles.map(([id, texto, href]) => `<a href="${href}" ${actual === id ? 'aria-current="page"' : ""}>${texto}</a>`).join("")}
           ${esAdministracionOMarca ? `<a href="#/backoffice" ${actual === "backoffice" ? 'aria-current="page"' : ""} class="enlace-backoffice">Backoffice</a>` : ""}
-          ${esAdministracionOMarca ? `<a href="#/plan" ${actual === "plan" ? 'aria-current="page"' : ""}>${estado.usuario.rol === ROLES.marca ? "Mi plan" : "Suscripciones"}</a>` : ""}
+          ${estado.usuario.rol === ROLES.administracion ? `<a href="#/plan" ${actual === "plan" ? 'aria-current="page"' : ""}>Suscripciones</a>` : ""}
           <a href="#/perfil" ${actual === "perfil" ? 'aria-current="page"' : ""}>Mi perfil</a>
         </nav>
 
@@ -82,13 +82,11 @@ function navInferior(actual) {
 }
 
 /**
- * Pie de página. Sin sesión muestra los enlaces de la página de bienvenida.
+ * Pie de página de la página de bienvenida. Con sesión la plataforma no lleva pie.
  * @returns {string} HTML del footer.
  */
 function pie() {
-  const enlacesPie = estado.usuario
-    ? `<a href="#/">Inicio</a><a href="#/locales">Locales</a><a href="#/productos">Productos</a><a href="#/recetas">Recetas</a><a href="#/puntos">Puntos</a>`
-    : `<a href="#como-funciona" data-ancla>Cómo funciona</a><a href="#modulos" data-ancla>Qué encontrás</a><a href="#verificacion" data-ancla>Verificación</a><a href="#comercios" data-ancla>Para comercios</a><button type="button" data-accion="ir-ingreso">Ingresar</button><button type="button" data-accion="ir-registro">Crear cuenta</button>`;
+  const enlacesPie = `<a href="#como-funciona" data-ancla>Cómo funciona</a><a href="#modulos" data-ancla>Qué encontrás</a><a href="#verificacion" data-ancla>Verificación</a><a href="#comercios" data-ancla>Para comercios</a><button type="button" data-accion="ir-ingreso">Ingresar</button><button type="button" data-accion="ir-registro">Crear cuenta</button>`;
   return `<footer class="pie"><div class="contenedor">
     <div class="pie-principal"><img class="logo-pie" src="${MARCA.logo}" alt="${MARCA.nombre}"><p class="lema">Comé seguro,<br>sin vueltas.</p></div>
     <nav class="pie-nav" aria-label="Navegación del pie">${enlacesPie}</nav>
@@ -97,7 +95,7 @@ function pie() {
 }
 
 /**
- * Estructura común de las pantallas con sesión: header, main, navegación móvil y footer.
+ * Estructura común de las pantallas con sesión: header, main y navegación móvil.
  * @param {string} actual Id de la sección actual.
  * @param {string} contenido HTML del contenido principal.
  * @returns {string} HTML de la pantalla completa.
@@ -107,7 +105,6 @@ function estructuraPagina(actual, contenido) {
     ${barraSuperior(actual)}
     <main class="contenedor pagina" id="contenido" tabindex="-1">${contenido}</main>
     ${navInferior(actual)}
-    ${pie()}
   `;
 }
 
