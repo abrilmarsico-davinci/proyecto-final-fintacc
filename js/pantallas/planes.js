@@ -82,7 +82,7 @@ function estadoDeMiPlan() {
   return `<div class="caja aviso-plan"><span class="etiqueta etiqueta-petroleo">${ESTADOS_SUSCRIPCION[suscripcion.status]}</span>
     <h2 class="mt-12">Plan ${escapar(plan.name)} · ${pesos(plan.price)} por mes</h2>
     <p class="suave chico">${suscripcion.status === "paused" ? "Tu suscripción está pausada en Mercado Pago. Reactivala desde tu cuenta de Mercado Pago para recuperar los beneficios." : `Los beneficios están activos${proximoCobro}.`}</p>
-    <div class="fila-botones mt-12"><button type="button" class="boton boton-chico boton-secundario" data-accion="cancelar-plan">Cancelar suscripción</button></div></div>`;
+    <div class="fila-botones mt-12"><button type="button" class="boton boton-chico boton-riesgo" data-accion="cancelar-plan">Cancelar suscripción</button></div></div>`;
 }
 
 /**
